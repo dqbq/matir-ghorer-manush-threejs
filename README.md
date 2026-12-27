@@ -1,0 +1,11 @@
+# মাটির ঘরের মানুষ — Three.js
+
+Three.js দিয়ে বানানো "মাটির ঘরের মানুষ" 2D অ্যানিমেশন চলচ্চিত্রের দৃশ্য ১ (গ্রামের সকাল) — ৯:১৬, ৬০ সেকেন্ড, বাংলা সাবটাইটেলসহ।
+
+## Component architecture
+
+- **CharacterTemplate** — one reusable template (palette/height/build, 6 outfits, 6 hair styles, accessories) + separate Pose API (idle/walk/talk/seated/stir/arm-raise/head-tilt/mood). All 7 characters (Rahim, Amina, Sojib, Mitu, Kader, Rafik, Kashem) are template values.
+- **Props** — each prop its own builder component: MudHouse, RichHouse, ClayStove, PalmTree, MangoTree, BambooFence, Clothesline, ClayPot, Bucket, Pond, PaddyField, MudPath, Motorcycle, RicePlate, Birds, SkySun.
+- **Scene01** — composition + timeline/camera/subtitles only.
+
+Open `index.html` in a browser (or enable GitHub Pages). The page has a component-library tab showing all characters and props separately.
