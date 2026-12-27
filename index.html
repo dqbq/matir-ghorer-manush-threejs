@@ -241,7 +241,7 @@
       return a + d * u;
     }
     function curveYaw(curve, u) {
-      var tan = curve.getTangent(clamp(u, 0.001, 0.999));
+      var tan = curve.getTangentAt(clamp(u, 0.001, 0.999));
       return Math.atan2(tan.x, tan.z);
     }
     function mat(color, rough, metal) {
@@ -332,6 +332,49 @@
     return { canvasTex: canvasTex, soft: softCircle(), checked: checked, label: label };
   })();
   var canvasTex = Textures.canvasTex, softTex = Textures.soft;
+
+  function simCloth(mesh, wind, maxZ) {
+    var geo = mesh.geometry, pos = geo.attributes.position, nx = geo.parameters.widthSegments + 1;
+    var rest = [], P = null, Q = [], links = [], last = 0, acc = 0, h = 1 / 60, v = new THREE.Vector3(), inv = new THREE.Matrix4();
+    for (var i = 0; i < pos.count; i++) rest.push(new THREE.Vector3().fromBufferAttribute(pos, i));
+    mesh.frustumCulled = false;
+    function world(i) { return rest[i].clone().applyMatrix4(mesh.matrixWorld); }
+    function reset() {
+      P = rest.map(function (_, i) { return world(i); }); Q = P.map(function (p) { return p.clone(); });
+      links = [];
+      P.forEach(function (p, i) {
+        [i % nx < nx - 1 ? i + 1 : -1, i + nx, i % nx < nx - 1 ? i + nx + 1 : -1, i % nx ? i + nx - 1 : -1].forEach(function (j) {
+          if (j >= 0 && j < P.length) links.push([i, j, p.distanceTo(P[j])]);
+        });
+      });
+    }
+    mesh.onBeforeRender = function () {
+      var now = performance.now() / 1000;
+      acc = Math.min(acc + now - (last || now), 3 * h); last = now;
+      if (!P || P[0].distanceTo(world(0)) > 0.5) reset(); // first frame or timeline seek
+      for (; acc >= h; acc -= h) {
+        P.forEach(function (p, i) {
+          if (i < nx) { p.copy(world(i)); return; }
+          v.subVectors(p, Q[i]).multiplyScalar(0.97); Q[i].copy(p); p.add(v);
+          p.y -= 6 * h * h;
+          p.z += wind * (0.5 + Math.sin(now * 2.3 + p.x * 3 + p.y * 2)) * h * h;
+        });
+        for (var k = 0; k < 5; k++) links.forEach(function (l) {
+          var a = P[l[0]], b = P[l[1]];
+          v.subVectors(b, a); var d = v.length() || 1e-6;
+          v.multiplyScalar((d - l[2]) / d);
+          if (l[0] < nx) b.sub(v); else { v.multiplyScalar(0.5); a.add(v); b.sub(v); }
+        });
+      }
+      inv.copy(mesh.matrixWorld).invert();
+      P.forEach(function (p, i) {
+        v.copy(p).applyMatrix4(inv);
+        if (maxZ != null && v.z > maxZ) { v.z = maxZ; p.copy(v).applyMatrix4(mesh.matrixWorld); }
+        pos.setXYZ(i, v.x, v.y, v.z);
+      });
+      pos.needsUpdate = true; geo.computeVertexNormals();
+    };
+  }
 
   /* ================= 2. Props — each prop its own component ================= */
   var Props = {};
@@ -1125,22 +1168,11 @@
       cloth.userData.phase = rand() * 6;
       group.add(cloth);
       pieces.push(cloth);
+      simCloth(cloth, 2.4);
     });
     return {
       group: group,
-      update: function (amb) {
-        pieces.forEach(function (cloth) {
-          var posAttr = cloth.geometry.attributes.position;
-          var base = cloth.userData.base;
-          var hgt = cloth.geometry.parameters.height;
-          for (var i = 0; i < posAttr.count; i++) {
-            var bx = base[i * 3], by = base[i * 3 + 1];
-            var factor = 0.5 - by / hgt;
-            posAttr.setZ(i, Math.sin(amb * 2.3 + cloth.userData.phase + bx * 2.6 - by * 1.6) * 0.085 * factor);
-          }
-          posAttr.needsUpdate = true;
-        });
-      }
+      update: function () {}
     };
   };
 
@@ -1571,6 +1603,13 @@
           tor(footG, 0.048, 0.011, mat(sandalCol, 0.8), 0, 0.012, 0.085, Math.PI / 2.4);
           cap(footG, 0.009, 0.055, mat(sandalCol, 0.8), 0, 0.018, 0.075, 0.9, 0, 0);
         }
+        var knee = new THREE.Group();
+        hip.children.slice().forEach(function (o) {
+          if (o.position.y < -0.45) { o.position.y += 0.44; knee.add(o); }
+        });
+        knee.position.y = -0.44;
+        hip.add(knee);
+        hip.userData = { knee: knee, foot: footG };
         g.add(hip);
         return hip;
       }
@@ -2082,6 +2121,14 @@
         });
       }
       g.scale.setScalar(cfg.height || cfg.scale || 1);
+      if (cfg.outfit === "sari" && c.torso) {
+        var anchal = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.55, 4, 7),
+          new THREE.MeshStandardMaterial({ color: cfg.sariColor || cfg.topColor, roughness: 0.92, side: THREE.DoubleSide }));
+        anchal.position.set(0.16 * build, 0.245, -0.19);
+        anchal.castShadow = true;
+        c.torso.add(anchal);
+        simCloth(anchal, 0.7, 0.02);
+      }
       return c;
     }
     return { create: create };
@@ -2133,14 +2180,50 @@
 
   /* ================= 4. Pose — animation API, separate from template ================= */
   var Pose = {
+    // distance travelled -> gait phase (one cycle = 0.9 local units)
+    gait: function (c, dist) { return dist * Math.PI * 2 / (0.9 * c.group.scale.y); },
+    // two-bone leg IK in the sagittal plane; (y, z) = ankle relative to hip
+    legIK: function (hip, y, z) {
+      var a = 0.44, b = 0.445, d = clamp(Math.sqrt(y * y + z * z), 0.2, a + b - 0.0001);
+      var t = Math.atan2(-z, -y) - Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+      var k = Math.PI - Math.acos(clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
+      hip.rotation.x = t;
+      hip.userData.knee.rotation.x = k;
+      hip.userData.foot.rotation.x = -(t + k);
+    },
+    // arm IK, blended over the current FK pose by weight w (0..1)
+    reach: function (c, side, worldTarget, w) {
+      var arm = side === "L" ? c.armL : c.armR, a = 0.40, b = 0.335;
+      c.group.updateMatrixWorld(true);
+      var t = arm.sh.parent.worldToLocal(worldTarget.clone()).sub(arm.sh.position);
+      var d = clamp(t.length(), 0.15, a + b - 0.001);
+      var bend = Math.PI - Math.acos(clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
+      var end = new THREE.Vector3(0, -a - b * Math.cos(bend), b * Math.sin(bend)).normalize();
+      arm.sh.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(end, t.normalize()), w);
+      arm.el.rotation.x = lerp(arm.el.rotation.x, -bend, w);
+    },
+    // lip shapes driven by the Bengali line being spoken
+    viseme: function (c, sub, t) {
+      var chars = Array.from(sub.text);
+      var ch = chars[Math.min(chars.length - 1, Math.floor((t - sub.a) / (sub.b - sub.a) * chars.length))] || " ";
+      var m = /[আা]/.test(ch) ? [1.15, 1] : /[ইিঈীএে]/.test(ch) ? [0.55, 1.22] : /[উুঊূওো]/.test(ch) ? [0.8, 0.68]
+        : /[মপবফভ ,.?।]/.test(ch) ? [0.12, 1.05] : [0.5, 1];
+      var v = c._v || (c._v = [0.16, 1]);
+      v[0] += (m[0] - v[0]) * 0.45; v[1] += (m[1] - v[1]) * 0.45;
+      c.lips.cavity.scale.set(1.18 * v[1], v[0], 0.45);
+      c.lips.top.position.y = 0.010 + v[0] * 0.016;
+      c.lips.bot.position.y = -0.011 - v[0] * 0.020;
+      c.lips.top.scale.x = 1.28 * v[1];
+      c.lips.bot.scale.x = 1.18 * v[1];
+      if (c.lips.teeth) c.lips.teeth.visible = v[0] > 0.6;
+    },
     // relaxed standing arms + gentle sway, braid/drape micro-sway
     idle: function (c, amb, ph) {
       c.armL.sh.rotation.set(Math.sin(amb * 1.5 + ph) * 0.045, 0, -0.11);
       c.armR.sh.rotation.set(Math.sin(amb * 1.5 + ph + 0.6) * 0.045, 0, 0.11);
       c.armL.el.rotation.x = -0.22 + Math.sin(amb * 1.3 + ph) * 0.03;
       c.armR.el.rotation.x = -0.22 + Math.cos(amb * 1.3 + ph) * 0.03;
-      c.legL.rotation.x = 0;
-      c.legR.rotation.x = 0;
+      [c.legL, c.legR].forEach(function (l) { l.rotation.x = l.userData.knee.rotation.x = l.userData.foot.rotation.x = 0; });
       if (c.skirt) { c.skirt.rotation.z = Math.sin(amb * 1.1 + ph) * 0.008; c.skirt.rotation.x = Math.cos(amb * 0.9 + ph) * 0.006; }
       c._walking = false;
       if (c.braid) { c.braid.rotation.z = Math.sin(amb * 1.6 + ph) * 0.05; c.braid.rotation.x = Math.sin(amb * 1.2 + ph) * 0.03; }
@@ -2161,8 +2244,14 @@
       c._walking = amt > 0.05;
       var s = Math.sin(phase) * amt;
       var ease = Math.sin(phase - 0.35) * amt; // arms lag the legs slightly
-      c.legL.rotation.x = -s * 0.58;
-      c.legR.rotation.x = s * 0.58;
+      var p = phase / (Math.PI * 2);
+      var bob = -(0.015 + 0.02 * Math.pow(Math.sin(phase), 2)) * amt;
+      [[c.legL, 0.75], [c.legR, 0.25]].forEach(function (leg) {
+        var q = (((p + leg[1]) % 1) + 1) % 1, sw = (q - 0.5) * 2; // q < 0.5 = stance
+        var z = q < 0.5 ? 0.9 * (0.25 - q) : 0.9 * (-0.25 + 0.5 * sw * sw * (3 - 2 * sw));
+        var lift = q < 0.5 ? 0 : Math.sin(Math.PI * sw) * 0.11;
+        Pose.legIK(leg[0], -0.885 - bob + lift * amt, z * amt);
+      });
       if (!opts.holdPlate) c.armL.sh.rotation.x = ease * 0.48;
       c.armR.sh.rotation.x = -ease * 0.48;
       c.armR.el.rotation.x = -0.3 - Math.max(0, -ease) * 0.38;
@@ -2179,7 +2268,7 @@
         c.braid.rotation.x = -0.08 * amt + Math.abs(Math.cos(phase)) * 0.10 * amt;
       }
       if (c.headInner) c.headInner.rotation.z = -Math.sin(phase) * 0.03 * amt;
-      return Math.abs(Math.cos(phase)) * 0.05 * amt;
+      return bob * c.group.scale.y;
     },
     // talking lips: cavity opens, lips part + widen, teeth flash on wide vowels
     talk: function (c, speaking, amb, ph) {
@@ -2203,6 +2292,7 @@
       lookX = clamp(lookX || 0, -1, 1);
       lookY = clamp(lookY || 0, -1, 1);
       mood = clamp(mood || 0, -1, 1);
+      lookX = clamp(lookX + Math.sin(Math.floor(amb * 1.7 + ph) * 12.9) * 0.18, -1, 1); // eye darts
       var cycle = ((amb + ph * 1.7) % 3.9) / 3.9;
       var blink = cycle < 0.035 ? Math.sin((cycle / 0.035) * Math.PI) : 0;
       var eyeOpen = 1 - blink * 0.92 - Math.max(0, -mood) * 0.18;
@@ -2466,11 +2556,11 @@
 
       /* Mitu — walks in, asks, bows her head */
       var mituU = seg(t, 8, 11.5);
-      var mituPos = mituCurve.getPoint(mituU);
+      var mituPos = mituCurve.getPointAt(mituU);
       var mituWalkAmt = seg(t, 8, 8.7) * (1 - seg(t, 10.8, 11.5));
       var mituBob = 0;
       Pose.idle(mitu, amb, 2.1);
-      if (mituWalkAmt > 0.01) mituBob = Pose.walk(mitu, mituU * 17, mituWalkAmt);
+      if (mituWalkAmt > 0.01) mituBob = Pose.walk(mitu, Pose.gait(mitu, mituCurve.getLength() * mituU), mituWalkAmt);
       mitu.group.position.set(mituPos.x, mituBob, mituPos.z);
       if (t < 8) mitu.group.rotation.y = 0.87;
       else if (t < 11.5) mitu.group.rotation.y = Utils.blendAngle(Utils.curveYaw(mituCurve, mituU), 2.50, seg(t, 10.6, 11.5));
@@ -2503,9 +2593,9 @@
       var holdAmt = seg(t, 35.5, 36.3);
       if (t < 51.5) {
         var inU = seg(t, 29.0, 31.5);
-        var inPos = rahimInCurve.getPoint(inU);
+        var inPos = rahimInCurve.getPointAt(inU);
         var inWalk = seg(t, 29.0, 29.6) * (1 - seg(t, 30.9, 31.5));
-        if (inWalk > 0.01) rahimBob = Pose.walk(rahim, inU * 12, inWalk);
+        if (inWalk > 0.01) rahimBob = Pose.walk(rahim, Pose.gait(rahim, rahimInCurve.getLength() * inU), inWalk);
         rahim.group.position.set(inPos.x, rahimBob, inPos.z);
         rahim.group.rotation.y = t < 29 ? 0.3
           : Utils.blendAngle(Utils.curveYaw(rahimInCurve, inU), 1.54, seg(t, 30.7, 31.5));
@@ -2516,9 +2606,9 @@
         }
       } else {
         var outU = seg(t, 51.5, 58.4);
-        var outPos = rahimOutCurve.getPoint(outU);
+        var outPos = rahimOutCurve.getPointAt(outU);
         var outWalk = seg(t, 51.5, 52.2) * (1 - seg(t, 57.8, 58.4));
-        rahimBob = Pose.walk(rahim, outU * 34, Math.max(outWalk, 0.001), { holdPlate: true });
+        rahimBob = Pose.walk(rahim, Pose.gait(rahim, rahimOutCurve.getLength() * outU), Math.max(outWalk, 0.001), { holdPlate: true });
         rahim.group.position.set(outPos.x, rahimBob, outPos.z);
         rahim.group.rotation.y = Utils.blendAngle(1.54, Utils.curveYaw(rahimOutCurve, outU), seg(t, 51.5, 52.4));
       }
@@ -2543,6 +2633,15 @@
         plate.group.rotation.y = yaw;
         plate.group.rotation.z = Math.sin(amb * 1.8) * 0.02 * holdAmt;
       }
+
+      if (plate.group.visible) {
+        var grip = plate.group.position.clone(); grip.y -= 0.03;
+        if (handOver > 0.01) Pose.reach(amena, "R", grip, handOver);
+        if (holdAmt > 0.01) Pose.reach(rahim, "L", grip, holdAmt);
+      }
+      SUBS.forEach(function (sub) {
+        if (t >= sub.a && t <= sub.b) Pose.viseme({ mitu: mitu, amena: amena, rahim: rahim }[sub.sp], sub, t);
+      });
 
       /* roof drip into the pot */
       dripPot.updateDrops(t, [56.3, 57.9], 2.56, -0.17);
