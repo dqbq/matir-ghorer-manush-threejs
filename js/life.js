@@ -61,6 +61,7 @@
       l.rotation.set(t * 1.7 + i, t * 0.9 + i * 2, t * 1.2);
     });
     flies.forEach(function (f, i) {
+      f.g.visible = t < 11.4 || t > 51.6; // keep them out of the close-ups
       var a = t * 0.5 + i * 3;
       f.g.position.set(-0.3 + Math.sin(a) * 1.5, 1.35 + Math.sin(a * 2.7) * 0.3, -1.5 + Math.cos(a * 1.3) * 0.8);
       f.g.rotation.y = a + Math.PI / 2;

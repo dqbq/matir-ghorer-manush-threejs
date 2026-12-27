@@ -100,7 +100,7 @@ var Face = (function () {
       if (key !== eyes.key) { eyes.key = key; drawEyes(eyes, r, o); eyes.tex.needsUpdate = true; }
     };
     mouth.mesh.onBeforeRender = function () {
-      r.open += (r.to[0] - r.open) * 0.4; r.wide += (r.to[1] - r.wide) * 0.4;
+      r.open += (r.to[0] - r.open) * 0.6; r.wide += (r.to[1] - r.wide) * 0.5;
       var key = [r.open, r.wide, r.mood].map(function (v) { return v.toFixed(2); }).join();
       if (key !== mouth.key) { mouth.key = key; drawMouth(mouth, r, o); mouth.tex.needsUpdate = true; }
     };

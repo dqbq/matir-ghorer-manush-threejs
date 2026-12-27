@@ -92,10 +92,10 @@ var Scene01 = (function () {
     { who: "আমেনা", color: "#7fe3d0", text: "আজকে নেই মা। তোর বাবা টাকা নিয়ে এলে কিনে দেব।", a: 23.2, b: 27.0, sp: "amena" },
     { who: "মিতু", color: "#ffb3c1", text: "আচ্ছা মা।", a: 27.2, b: 28.7, sp: "mitu" },
     { who: "রহিম", color: "#ffd27f", text: "আমেনা, ভাত দাও। মাঠে যেতে হবে।", a: 31.6, b: 34.4, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "এই যে দিচ্ছি। আর শোনো, ঘরের চালটা আবার ফুটো হয়েছে। বৃষ্টি হলে পানি পড়ে।", a: 36.2, b: 40.6, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "জানি। এই সপ্তাহে কিছু টাকা জমাতে পারলে ঠিক করব।", a: 40.8, b: 44.2, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "তোমার কথায় তো সপ্তাহ শেষ হয়ে মাস হয়ে যায়।", a: 44.4, b: 47.6, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "অভাবের সংসারে সময়ও বড় ধীরে চলে গো।", a: 47.8, b: 51.6, sp: "rahim" }
+    { who: "আমেনা", color: "#7fe3d0", text: "এই যে দিচ্ছি। আর শোনো, ঘরের চালটা আবার ফুটো হয়েছে। বৃষ্টি হলে পানি পড়ে।", a: 36.2, b: 42.2, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "জানি। এই সপ্তাহে কিছু টাকা জমাতে পারলে ঠিক করব।", a: 42.3, b: 45.0, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "তোমার কথায় তো সপ্তাহ শেষ হয়ে মাস হয়ে যায়।", a: 45.1, b: 48.3, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "অভাবের সংসারে সময়ও বড় ধীরে চলে গো।", a: 48.4, b: 51.6, sp: "rahim" }
   ];
 
   /* ---- movement curves + camera track ---- */
@@ -277,6 +277,6 @@ var Scene01 = (function () {
     animated.forEach(function (fn) { fn(amb); });
   }
 
-  return { scene: scene, camera: camera, SUBS: SUBS, DURATION: DURATION, update: update };
+  return { scene: scene, camera: camera, cast: { amena: amena, mitu: mitu, rahim: rahim }, SUBS: SUBS, DURATION: DURATION, update: update };
 })();
 
