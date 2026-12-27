@@ -1,0 +1,187 @@
+"use strict";
+var errBox = document.getElementById("err");
+function showErr(msg) { errBox.style.display = "block"; errBox.textContent = "দৃশ্যটি চালু হতে সমস্যা হলো: " + msg; }
+window.addEventListener("error", function (e) { showErr(e.message || "অজানা ত্রুটি"); });
+if (typeof THREE === "undefined") { showErr("Three.js লোড হয়নি।"); throw new Error("THREE undefined"); }
+
+
+/* ================= 7. Player UI + main loop ================= */
+var stage = document.getElementById("stage");
+var renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+function resize() {
+  var w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h);
+  [Scene01.camera, LibraryScene.camera].forEach(function (cam) {
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  });
+}
+window.addEventListener("resize", resize);
+
+var titleCard = document.getElementById("titleCard");
+var subtitleEl = document.getElementById("subtitle");
+var subWho = document.getElementById("subWho");
+var subLine = document.getElementById("subLine");
+var fadeBlack = document.getElementById("fadeBlack");
+var bigPlay = document.getElementById("bigPlay");
+var bigCap = document.getElementById("bigCap");
+var bigSub = document.getElementById("bigSub");
+var bigDisc = document.getElementById("bigDisc");
+var playBtn = document.getElementById("playBtn");
+var playIcon = document.getElementById("playIcon");
+var replayBtn = document.getElementById("replayBtn");
+var progressEl = document.getElementById("progress");
+var progFill = document.getElementById("progFill");
+var progKnob = document.getElementById("progKnob");
+var timeLabel = document.getElementById("timeLabel");
+var tabScene = document.getElementById("tabScene");
+var tabLibrary = document.getElementById("tabLibrary");
+var DURATION = Scene01.DURATION, SUBS = Scene01.SUBS;
+var BN = "০১২৩৪৫৬৭৮৯";
+function bnNum(n) { return String(n).split("").map(function (ch) { return BN[+ch] || ch; }).join(""); }
+function fmtTime(s) {
+  s = Math.max(0, Math.min(DURATION, Math.floor(s)));
+  return bnNum(Math.floor(s / 60)) + ":" + bnNum(String(s % 60).padStart(2, "0"));
+}
+var ICON_PLAY = "M7 4.5v15l13-7.5z";
+var ICON_PAUSE = "M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z";
+var ICON_REPLAY = "M12 5V1.8L6.8 6 12 10.2V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z";
+
+var mode = "scene"; // "scene" | "library"
+var tNow = 0, ambNow = 0, playing = false, started = false, ended = false;
+var wasPlaying = false;
+var lastSubKey = "";
+function refreshUI() {
+  titleCard.classList.toggle("show", !started || (tNow > 0.3 && tNow < 7.8 && !ended));
+  var cur = null;
+  for (var i = 0; i < SUBS.length; i++) if (tNow >= SUBS[i].a && tNow <= SUBS[i].b) { cur = SUBS[i]; break; }
+  var key = cur ? cur.who + cur.a : "";
+  if (key !== lastSubKey) {
+    lastSubKey = key;
+    if (cur) {
+      subWho.textContent = cur.who;
+      subWho.style.color = cur.color;
+      subLine.textContent = cur.text;
+    }
+  }
+  subtitleEl.classList.toggle("show", !!cur && started && !ended);
+  var fade = seg(tNow, 58.7, 60);
+  if (started && tNow < 1.6) fade = Math.max(fade, 1 - seg(tNow, 0, 1.4));
+  fadeBlack.style.opacity = ended ? 1 : fade.toFixed(3);
+  var pct = (tNow / DURATION) * 100;
+  progFill.style.width = pct + "%";
+  progKnob.style.left = pct + "%";
+  progressEl.setAttribute("aria-valuenow", Math.round(tNow));
+  timeLabel.textContent = fmtTime(tNow) + " / " + fmtTime(DURATION);
+  playIcon.querySelector("path").setAttribute("d", playing ? ICON_PAUSE : ICON_PLAY);
+  if (ended) {
+    bigPlay.classList.remove("hidden");
+    bigCap.textContent = "আবার দেখুন";
+    bigSub.textContent = "দৃশ্য ১ শেষ";
+    bigDisc.innerHTML = '<svg class="replay" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON_REPLAY + '"/></svg>';
+  } else if (!started) {
+    bigPlay.classList.remove("hidden");
+  } else {
+    bigPlay.classList.add("hidden");
+  }
+}
+function startPlay() {
+  if (ended || tNow >= DURATION) { tNow = 0; ended = false; }
+  started = true;
+  playing = true;
+  refreshUI();
+}
+function togglePlay() {
+  if (mode !== "scene") return;
+  if (!started || ended) { startPlay(); return; }
+  playing = !playing;
+  refreshUI();
+}
+function setMode(next) {
+  if (next === mode) return;
+  mode = next;
+  document.body.classList.toggle("lib", mode === "library");
+  tabScene.setAttribute("aria-selected", mode === "scene" ? "true" : "false");
+  tabLibrary.setAttribute("aria-selected", mode === "library" ? "true" : "false");
+  if (mode === "library") {
+    wasPlaying = playing;
+    playing = false;
+  } else if (wasPlaying && !ended) {
+    playing = true;
+    wasPlaying = false;
+  }
+  refreshUI();
+}
+tabScene.addEventListener("click", function () { setMode("scene"); });
+tabLibrary.addEventListener("click", function () { setMode("library"); });
+bigPlay.addEventListener("click", startPlay);
+playBtn.addEventListener("click", togglePlay);
+replayBtn.addEventListener("click", function () {
+  tNow = 0; ended = false; started = true; playing = true;
+  refreshUI();
+});
+progressEl.addEventListener("click", function (e) {
+  var rect = progressEl.getBoundingClientRect();
+  var ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+  tNow = ratio * DURATION;
+  ended = tNow >= DURATION;
+  if (ratio > 0) started = true;
+  refreshUI();
+});
+document.addEventListener("keydown", function (e) {
+  if (mode !== "scene") return;
+  if (e.code === "Space" || e.key === " ") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") {
+    started = true; ended = false;
+    tNow = Math.min(DURATION - 0.01, tNow + 5);
+    refreshUI();
+  } else if (e.key === "ArrowLeft") {
+    started = true; ended = false;
+    tNow = Math.max(0, tNow - 5);
+    refreshUI();
+  }
+});
+renderer.domElement.addEventListener("click", function () {
+  if (mode === "scene" && started && !ended) togglePlay();
+});
+
+resize();
+Scene01.update(0, 0);
+LibraryScene.update(0);
+refreshUI();
+var lastTs = performance.now();
+var errorShown = false;
+function frame(ts) {
+  try {
+    var dt = Math.min((ts - lastTs) / 1000, 0.1);
+    lastTs = ts;
+    ambNow += dt;
+    if (mode === "library") {
+      LibraryScene.update(ambNow);
+      renderer.render(LibraryScene.scene, LibraryScene.camera);
+    } else {
+      if (playing) {
+        tNow += dt;
+        if (tNow >= DURATION) { tNow = DURATION; playing = false; ended = true; }
+      }
+      Scene01.update(tNow, ambNow);
+      refreshUI();
+      renderer.render(Scene01.scene, Scene01.camera);
+    }
+  } catch (err) {
+    if (!errorShown) { errorShown = true; showErr(err && err.message ? err.message : String(err)); }
+  } finally {
+    requestAnimationFrame(frame);
+  }
+}
+requestAnimationFrame(frame);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);

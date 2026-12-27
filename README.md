@@ -9,3 +9,20 @@ Three.js দিয়ে বানানো "মাটির ঘরের মা
 - **Scene01** — composition + timeline/camera/subtitles only.
 
 Open `index.html` in a browser (or enable GitHub Pages). The page has a component-library tab showing all characters and props separately.
+
+## Files
+
+```
+index.html                  shell + script imports
+js/vendor/three.min.js      Three.js (vendored)
+js/utils.js                 Utils + Textures
+js/props.js                 Props.* — every prop its own builder component
+js/character-template.js    CharacterTemplate — one reusable template builder
+js/characters.js            CHARACTERS — all 7 characters as template values
+js/pose.js                  Pose API (idle/walk/talk/seated/stir/...)
+js/scene01.js               Scene01 — composition + timeline only
+js/library.js               LibraryScene — every component on its own
+js/main.js                  Player UI + main loop
+```
+
+Serve over HTTP (GitHub Pages or any static server); opening via `file://` also works since scripts are plain, not modules.
