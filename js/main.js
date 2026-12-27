@@ -166,6 +166,7 @@ function frame(ts) {
     lastTs = ts;
     ambNow += dt;
     if (mode === "library") {
+      Voice.stopAll();
       LibraryScene.update(ambNow);
       renderer.render(LibraryScene.scene, LibraryScene.camera);
     } else {
@@ -174,6 +175,7 @@ function frame(ts) {
         if (tNow >= DURATION) { tNow = DURATION; playing = false; ended = true; }
       }
       Scene01.update(tNow, ambNow);
+      Voice.sync(tNow, playing && started && !ended, SUBS);
       refreshUI();
       renderer.render(Scene01.scene, Scene01.camera);
     }
