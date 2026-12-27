@@ -99,9 +99,11 @@ var Scene01 = (function () {
   ];
 
   /* ---- movement curves + camera track ---- */
+  // she plays in the yard from the first frame, then comes to her mother
   var mituCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.55, 0, -4.30), new THREE.Vector3(-0.90, 0, -3.30),
-    new THREE.Vector3(-0.75, 0, -2.30), new THREE.Vector3(-0.55, 0, -1.65)
+    new THREE.Vector3(-3.10, 0, -2.60), new THREE.Vector3(-2.75, 0, -1.00),
+    new THREE.Vector3(-1.60, 0, -0.20), new THREE.Vector3(-0.55, 0, -0.55),
+    new THREE.Vector3(-0.30, 0, -1.20), new THREE.Vector3(-0.55, 0, -1.65)
   ]);
   var rahimInCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-1.80, 0, -4.55), new THREE.Vector3(-1.60, 0, -3.70),
@@ -173,15 +175,22 @@ var Scene01 = (function () {
       stirAmt > 0.5 ? -0.55 : 0.1, speakerNow === "amena" ? 0.55 : 0.05);
 
     /* Mitu — walks in, asks, bows her head */
-    var mituU = seg(t, 8, 11.5);
+    var mituU = track(t, [[0, 0], [3, 0.34], [5.6, 0.42], [8, 0.68], [11.5, 1]]);
+    var reach = seg(t, 3.0, 3.7) * (1 - seg(t, 5.0, 5.7)); // stops to reach for a butterfly
     var mituPos = mituCurve.getPointAt(mituU);
-    var mituWalkAmt = seg(t, 8, 8.7) * (1 - seg(t, 10.8, 11.5));
+    var mituWalkAmt = (1 - reach * 0.97) * (1 - seg(t, 10.8, 11.5));
     var mituBob = 0;
     Pose.idle(mitu, amb, 2.1);
     if (mituWalkAmt > 0.01) mituBob = Pose.walk(mitu, Pose.gait(mitu, mituCurve.getLength() * mituU), mituWalkAmt);
-    mitu.group.position.set(mituPos.x, mituBob, mituPos.z);
-    if (t < 8) mitu.group.rotation.y = 0.87;
-    else if (t < 11.5) mitu.group.rotation.y = Utils.blendAngle(Utils.curveYaw(mituCurve, mituU), 2.50, seg(t, 10.6, 11.5));
+    var skip = (1 - seg(t, 6.8, 8)) * (1 - reach);
+    var hop = Math.abs(Math.sin(Pose.gait(mitu, mituCurve.getLength() * mituU))) * 0.07 * skip;
+    mitu.group.position.set(mituPos.x, mituBob + hop, mituPos.z);
+    if (skip > 0.05) { // happy swinging arms
+      mitu.armL.sh.rotation.z = -0.11 - 0.55 * skip;
+      mitu.armR.sh.rotation.z = 0.11 + 0.55 * skip;
+    }
+    if (reach > 0.01) Pose.raiseArm(mitu, "R", reach * 0.85, amb, true);
+    if (t < 11.5) mitu.group.rotation.y = Utils.blendAngle(Utils.curveYaw(mituCurve, mituU), 2.50, seg(t, 10.6, 11.5));
     else mitu.group.rotation.y = track(t, [[11.5, 2.50], [51.5, 2.50], [54.5, 1.40], [57, 0.55], [60, 0.55]]);
     var sadAmt = seg(t, 20.4, 21.2) * (1 - seg(t, 27.2, 28.8));
     Pose.breathe(mitu, amb, 1, 0.92 - sadAmt * 0.035, 1.9);
@@ -196,7 +205,7 @@ var Scene01 = (function () {
     }
     mitu.head.rotation.x = track(t, [[0, 0.05], [18.6, 0.02], [20.5, 0.52], [27.0, 0.50],
                                      [28.8, 0.16], [34, 0.05], [60, 0.05]])
-      + (speakerNow === "mitu" ? Math.sin(amb * 3.0) * 0.03 : 0);
+      + (speakerNow === "mitu" ? Math.sin(amb * 3.0) * 0.03 : 0) - reach * 0.32;
     mitu.head.rotation.y = Math.sin(amb * 0.7 + 1.4) * 0.06 * (1 - sadAmt);
     Pose.talk(mitu, speakerNow === "mitu", amb, 2.2);
     Pose.face(mitu, amb, 2.2, sadAmt > 0.4 ? 0 : 0.55, sadAmt > 0.4 ? -0.8 : 0.25,

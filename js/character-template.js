@@ -17,6 +17,19 @@ var CharacterTemplate = (function () {
     else c.lerp(new THREE.Color(0xffffff), Math.min(0.55, f - 1));
     return c;
   }
+  // tapered limb segment hanging from y0 down to y1
+  function limb(parent, r0, r1, y0, y1, material) {
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, y0 - y1, 16, 1, true), material);
+    m.position.y = (y0 + y1) / 2; m.castShadow = true; parent.add(m); return m;
+  }
+  // flat cloth strip bent by fn(u, v) -> [x, y, z]
+  function ribbon(parent, material, su, sv, fn) {
+    var geo = new THREE.PlaneGeometry(1, 1, su, sv), p = geo.attributes.position;
+    for (var i = 0; i < p.count; i++) { var q = fn(p.getX(i) + 0.5, p.getY(i) + 0.5); p.setXYZ(i, q[0], q[1], q[2]); }
+    geo.computeVertexNormals();
+    var mm = material.clone(); mm.side = THREE.DoubleSide;
+    var m = new THREE.Mesh(geo, mm); m.castShadow = true; parent.add(m); return m;
+  }
   function create(cfg) {
     var g = new THREE.Group();
     var build = cfg.build || 1;
@@ -28,8 +41,8 @@ var CharacterTemplate = (function () {
     var skinDark = mat(shade(cfg.skin, 0.78), 0.7);
     var hairColor = cfg.hair === "grey" ? 0xb8b4ac : (cfg.hairColor || 0x241610);
     var hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.72, emissive: shade(hairColor, 0.65), emissiveIntensity: 0.12 });
-    var hairMat2 = mat(shade(hairColor, 1.28), 0.78);
-    var hairMat3 = mat(shade(hairColor, 0.78), 0.82);
+    var hairMat2 = hairMat;
+    var hairMat3 = hairMat;
     var c = { group: g, cfg: cfg, eyes: [], brows: [] };
 
     function add(parent, mesh, x, y, z, sx, sy, sz, rx, ry, rz, shadow) {
@@ -117,10 +130,10 @@ var CharacterTemplate = (function () {
       if (cfg.outfit === "school-uniform") { thighMat = clothMat(cfg.bottomColor); shinMat = skin; }
       if (cfg.outfit === "panjabi") { thighMat = shinMat = clothMat(cfg.legColor || 0xf0ead8); }
       var thighR = cfg.outfit === "shirt-pant" || cfg.outfit === "panjabi" ? 0.088 : 0.078;
-      cap(hip, thighR, 0.30, thighMat, 0, -0.22, 0, 0, 0, 0, true);
-      sph(hip, thighR * 0.92, thighMat, 0, -0.44, 0.012, 0.95, 0.9, 0.95, true); // knee
+      limb(hip, thighR * 1.12, thighR * 0.78, 0, -0.44, thighMat);
+      sph(hip, thighR * 0.78, thighMat, 0, -0.44, 0, 1, 1, 1, true); // knee
       var shinR = cfg.outfit === "shirt-pant" || cfg.outfit === "panjabi" ? 0.068 : 0.056;
-      cap(hip, shinR, 0.28, shinMat, 0, -0.63, -0.004, 0, 0, 0, true);
+      limb(hip, thighR * 0.78, shinR * 0.72, -0.44, -0.82, shinMat);
       sph(hip, 0.045, cfg.outfit === "school-uniform" ? mat(0xf2efe6, 0.9) : skin, 0, -0.815, 0, 0.9, 0.8, 0.9);
       if (cfg.outfit === "school-uniform") {
         cyl(hip, 0.062, 0.058, 0.20, mat(0xf2efe6, 0.92), 0, -0.74, 0);
@@ -184,8 +197,7 @@ var CharacterTemplate = (function () {
     torso.add(torsoMesh);
     c.torsoMesh = torsoMesh;
     [-1, 1].forEach(function (sd) {
-      sph(torso, 0.108, sleeveMat, sd * 0.235 * build, 0.50, 0, 1, 0.92, 0.95, true); // shoulder
-      if (!female) sph(torso, 0.085, topMat, sd * 0.095 * build, 0.40, 0.115 * build, 1.05, 0.95, 0.55); // chest
+      sph(torso, 0.078, sleeveMat, sd * 0.232 * build, 0.495, 0, 1, 0.92, 0.95, true); // shoulder
     });
     var hipsMesh = sph(torso, 0.20, clothMat(cfg.bottomColor || cfg.topColor), 0, 0.015, 0, 1.12 * build, 0.72, 0.86 * build, true);
     c.hipsMesh = hipsMesh;
@@ -210,7 +222,7 @@ var CharacterTemplate = (function () {
         var r = hemR + (topR - hemR) * Math.pow(u, 1.35);
         pts.push(new THREE.Vector2(Math.max(0.001, r), hemY + (topY - hemY) * u));
       }
-      var mesh = new THREE.Mesh(new THREE.LatheGeometry(pts, 30),
+      var mesh = new THREE.Mesh(new THREE.LatheGeometry(pts, 112),
         new THREE.MeshStandardMaterial({ map: material.map || null, color: material.color, roughness: 0.9, side: THREE.DoubleSide, emissive: material.emissive, emissiveIntensity: 0.06 }));
       mesh.scale.set(1.06, 1, 0.92);
       mesh.castShadow = true;
@@ -218,13 +230,14 @@ var CharacterTemplate = (function () {
       return mesh;
     }
     function skirtFolds(parent, topY, hemY, topR, hemR, color, count) {
+      return; // replaced by real pleats in polish.js
       var foldMat = clothMat(shade(color, 0.76).getHex());
       var hiMat = clothMat(shade(color, 1.18).getHex());
       for (var i = 0; i < count; i++) {
         var a = (i / count) * Math.PI * 2 + 0.18;
         var midR = (topR + hemR) / 2 * 0.99;
         var len = Math.abs(topY - hemY) * 0.92;
-        var fold = cap(parent, 0.013, len - 0.05, i % 2 ? foldMat : hiMat,
+        var fold = cap(parent, 0.006, len - 0.05, i % 2 ? foldMat : hiMat,
           Math.cos(a) * midR * 1.06, (topY + hemY) / 2, Math.sin(a) * midR * 0.92, 0, 0, 0);
         fold.rotation.z = Math.cos(a) * Math.atan2(hemR - topR, topY - hemY) * 0.9;
         fold.rotation.x = -Math.sin(a) * Math.atan2(hemR - topR, topY - hemY) * 0.9;
@@ -259,18 +272,19 @@ var CharacterTemplate = (function () {
       if (isSari) {
         var sashMat = clothMat(cfg.bottomColor, skirtTex);
         var goldMat = mat(0xf2c14e, 0.48, 0.4);
-        var sash = box(torso, 0.30, 0.78, 0.038, sashMat, 0.015, 0.31, 0.178, 0, 0, 0.62, true);
-        sash.scale.z = 1;
-        box(torso, 0.045, 0.78, 0.046, goldMat, -0.118, 0.31, 0.182, 0, 0, 0.62);
-        box(torso, 0.028, 0.78, 0.046, goldMat, 0.148, 0.31, 0.182, 0, 0, 0.62);
-        for (var pl = 0; pl < 4; pl++) { // sash pleat lines
-          box(torso, 0.012, 0.72, 0.044, clothMat(shade(cfg.bottomColor, 0.74).getHex()),
-            -0.07 + pl * 0.055, 0.31 - pl * 0.012, 0.184, 0, 0, 0.62);
-        }
-        var drape = box(torso, 0.27, 0.92, 0.036, sashMat, -0.185, 0.08, -0.145, 0.06, 0, 0.09, true);
-        c.drape = drape;
-        box(torso, 0.27, 0.07, 0.042, goldMat, -0.225, -0.35, -0.155, 0.06, 0, 0.09);
-        sph(torso, 0.13, sashMat, -0.20, 0.54, -0.02, 1, 0.62, 1.25); // over-shoulder fold
+        c.sashMat = sashMat;
+        var drapeFn = function (lift, lo, hi) {
+          return function (u, v) {
+            var w = lo + (hi - lo) * v - 0.5, x = lerp(0.17, -0.19, u) * build;
+            var y = lerp(0.06, 0.555, u) + w * lerp(0.20, 0.12, u);
+            var z = 0.178 * build * Math.sqrt(Math.max(0.2, 1 - Math.pow(x / (0.25 * build), 2)));
+            return [x, y, z + 0.022 + lift + Math.sin(v * 16) * 0.004];
+          };
+        };
+        ribbon(torso, sashMat, 18, 8, drapeFn(0, 0, 1));
+        ribbon(torso, goldMat, 18, 1, drapeFn(0.006, 0, 0.09));
+        ribbon(torso, goldMat, 18, 1, drapeFn(0.006, 0.91, 1));
+        sph(torso, 0.09, sashMat, -0.19 * build, 0.555, -0.01, 1, 0.45, 1.6); // over-shoulder fold
       }
     } else if (cfg.outfit === "shirt-lungi") {
       var lg = skirtGroup(0.94);
@@ -342,13 +356,15 @@ var CharacterTemplate = (function () {
     if (cfg.gamcha) {
       var gamchaTex = Textures.checked("#c94f3d", "#f2e3c8", 26);
       var gamchaMat = new THREE.MeshStandardMaterial({ map: gamchaTex, roughness: 0.95, side: THREE.DoubleSide });
-      var gamcha = box(torso, 0.20, 0.80, 0.034, gamchaMat, 0.245 * build, 0.20, 0.075, 0.05, 0, 0.13, true);
-      c.gamcha = gamcha;
-      box(torso, 0.20, 0.62, 0.034, gamchaMat, 0.26 * build, 0.28, -0.115, -0.04, 0, 0.10, true); // back tail
-      sph(torso, 0.115, gamchaMat, 0.25 * build, 0.565, 0, 1, 0.55, 1.35); // over shoulder
+      var path = new THREE.CatmullRomCurve3([[-0.2, 0.2], [0.14, 0.215], [0.42, 0.19], [0.58, 0.11], [0.62, -0.02], [0.52, -0.15], [0.3, -0.19], [0.08, -0.19]]
+        .map(function (q) { return new THREE.Vector3(0, q[0], q[1]); }));
+      c.gamcha = ribbon(torso, gamchaMat, 4, 30, function (u, v) {
+        var q = path.getPoint(v);
+        return [0.19 * build + (u - 0.5) * 0.12, q.y, q.z * build + Math.sin(u * 9) * 0.006];
+      });
       for (var gf = 0; gf < 6; gf++) { // fringe
         cap(torso, 0.008, 0.07, mat(gf % 2 ? 0xf2e3c8 : 0xc94f3d, 0.95),
-          0.175 * build + gf * 0.032, -0.245, 0.085, 0, 0, 0.13);
+          0.19 * build - 0.05 + gf * 0.02, -0.235, 0.2 * build, 0, 0, 0);
       }
     }
 
@@ -358,17 +374,17 @@ var CharacterTemplate = (function () {
       sh.position.set(side * 0.265 * build, 0.50, 0);
       var longSleeve = cfg.outfit === "panjabi";
       var sleeveLen = longSleeve ? 0.38 : (female ? 0.17 : 0.25);
-      if (female) sph(sh, 0.098, sleeveMat, 0, -0.055, 0, 1, 1.05, 1, true); // puff / blouse sleeve
-      cap(sh, 0.080, sleeveLen - 0.06, sleeveMat, 0, -sleeveLen / 2, 0, 0, 0, 0, true);
+      if (female) sph(sh, 0.078, sleeveMat, 0, -0.055, 0, 1, 1.05, 1, true); // puff / blouse sleeve
+      limb(sh, 0.074, longSleeve ? 0.056 : 0.060, -0.02, -sleeveLen, sleeveMat);
       var cuffMat = cfg.outfit === "sari" ? mat(0xf2c14e, 0.5, 0.35)
         : clothMat(shade(cfg.sleeveColor || cfg.topColor, cfg.outfit === "school-uniform" ? 0.9 : 0.8).getHex());
-      tor(sh, 0.072, 0.020, cuffMat, 0, -sleeveLen - 0.005, 0, Math.PI / 2); // sleeve cuff
-      if (!longSleeve) cap(sh, 0.056, 0.13, skin, 0, -0.315, 0, 0, 0, 0, true); // bare upper arm
+      tor(sh, 0.058, 0.010, cuffMat, 0, -sleeveLen - 0.005, 0, Math.PI / 2); // sleeve cuff
+      limb(sh, longSleeve ? 0.056 : 0.052, longSleeve ? 0.052 : 0.042, -sleeveLen, -0.40, longSleeve ? sleeveMat : skin); // bare upper arm
       var el = new THREE.Group();
       el.position.y = -0.40;
       sh.add(el);
-      sph(el, 0.052, longSleeve ? sleeveMat : skin, 0, 0, 0, 0.95, 0.9, 0.95, true); // elbow
-      cap(el, longSleeve ? 0.062 : 0.047, 0.20, longSleeve ? sleeveMat : skin, 0, -0.135, 0, 0, 0, 0, true); // forearm
+      sph(el, longSleeve ? 0.052 : 0.042, longSleeve ? sleeveMat : skin, 0, 0, 0, 0.95, 0.9, 0.95, true); // elbow
+      limb(el, longSleeve ? 0.052 : 0.043, longSleeve ? 0.046 : 0.030, 0, -0.29, longSleeve ? sleeveMat : skin); // forearm
       if (longSleeve) tor(el, 0.058, 0.018, clothMat(cfg.hemColor || 0xc9a24e), 0, -0.255, 0, Math.PI / 2);
       sph(el, 0.040, skin, 0, -0.275, 0, 0.9, 0.85, 0.9); // wrist
       /* hand with fingers */
@@ -384,7 +400,7 @@ var CharacterTemplate = (function () {
       cap(handG, 0.013, 0.045, skinLight, side * -0.052, -0.045, 0.018, 0.35, 0, side * 0.75); // thumb
       if (cfg.bangles) {
         [0xd8a83c, 0xc93b4e, 0x177e7a, 0xd8a83c, 0xe84e7a].forEach(function (bc, bi) {
-          tor(el, 0.056, 0.0115, mat(bc, 0.35, 0.55), 0, -0.225 - bi * 0.024, 0, Math.PI / 2);
+          tor(el, 0.040, 0.008, mat(bc, 0.35, 0.55), 0, -0.225 - bi * 0.024, 0, Math.PI / 2);
         });
       }
       torso.add(sh);
@@ -445,22 +461,25 @@ var CharacterTemplate = (function () {
     c.headInner = headInner;
     cap(headG, 0.062, 0.07, skin, 0, -0.035, 0, 0, 0, 0, true); // neck
     tor(headG, 0.068, 0.016, skinDark, 0, -0.075, 0.01, Math.PI / 2.2); // neck shadow line
-    var head = sph(headInner, 0.175, skin, 0, 0.14, 0, 0.92, 1.06, 0.96, true);
+    var headGeo = new THREE.SphereGeometry(0.175, 40, 30), hp = headGeo.attributes.position;
+    for (var hv = 0; hv < hp.count; hv++) {
+      var k = Math.max(0, -hp.getY(hv) / 0.175), narrow = 1 - (female || child ? 0.30 : 0.20) * k * k;
+      hp.setXYZ(hv, hp.getX(hv) * narrow, hp.getY(hv) * (1 + 0.08 * k), hp.getZ(hv) * (1 - 0.06 * k * k));
+    }
+    headGeo.computeVertexNormals();
+    var head = add(headInner, new THREE.Mesh(headGeo, skin), 0, 0.14, 0, 0.94, 1.06, 0.96, 0, 0, 0, true);
     c.headMesh = head;
-    sph(headInner, 0.112, skin, 0, 0.018, 0.038, 0.86, 0.82, 0.86, true); // jaw / chin mass
-    sph(headInner, 0.052, skinLight, 0, -0.028, 0.098, 0.95, 0.72, 0.8); // chin
     [-1, 1].forEach(function (sd) {
-      sph(headInner, 0.062, skinLight, sd * 0.098, 0.082, 0.105, 0.95, 0.82, 0.72); // cheek
       var blush = sph(headInner, 0.040, new THREE.MeshStandardMaterial({
-        color: 0xd86a5a, roughness: 0.9, transparent: true, opacity: female || child ? 0.34 : 0.16
-      }), sd * 0.108, 0.072, 0.128, 1, 0.72, 0.38);
+        color: 0xd86a5a, roughness: 0.9, transparent: true, opacity: female || child ? 0.24 : 0.10
+      }), sd * 0.098, 0.088, 0.128, 0.85, 0.55, 0.2);
       blush.rotation.y = sd * 0.5;
       sph(headInner, 0.044, skin, sd * 0.160, 0.132, -0.004, 0.42, 1.02, 0.72, true); // ear
       sph(headInner, 0.024, skinDark, sd * 0.172, 0.132, 0.004, 0.32, 0.85, 0.55); // inner ear
     });
     /* nose: bridge, tip, nostrils */
-    cap(headInner, 0.020, 0.055, skinLight, 0, 0.148, 0.158, 0.38, 0, 0);
-    sph(headInner, 0.031, skinLight, 0, 0.108, 0.172, 1.05, 0.82, 0.9);
+    cap(headInner, 0.014, 0.055, skin, 0, 0.148, 0.158, 0.38, 0, 0);
+    sph(headInner, 0.027, skin, 0, 0.108, 0.172, 1.05, 0.82, 0.9);
     [-1, 1].forEach(function (sd) {
       sph(headInner, 0.0095, mat(0x4a2c1c, 0.8), sd * 0.016, 0.092, 0.172, 1, 0.7, 0.6);
       sph(headInner, 0.017, skin, sd * 0.027, 0.100, 0.158, 0.9, 0.75, 0.8); // nose wing
@@ -476,11 +495,10 @@ var CharacterTemplate = (function () {
       var irisG = new THREE.Group();
       irisG.position.z = 0.013;
       eyeG.add(irisG);
-      sph(irisG, 0.0165, mat(irisColor, 0.28), 0, 0, 0.004, 1, 1.12, 0.55);
+      sph(irisG, 0.0185, mat(irisColor, 0.28), 0, 0, 0.004, 1, 1.12, 0.55);
       sph(irisG, 0.0085, mat(0x120a06, 0.25), 0, 0, 0.011, 1, 1.1, 0.5);
       sph(irisG, 0.0048, new THREE.MeshBasicMaterial({ color: 0xffffff }), 0.006, 0.007, 0.016, 1, 1, 0.5);
-      var lash = tor(eyeG, 0.032, 0.0055, mat(0x241610, 0.7), 0, 0.006, 0.012, 0, 0, 0);
-      lash.scale.set(1, 1.12, 0.5);
+      add(eyeG, new THREE.Mesh(new THREE.TorusGeometry(0.033, 0.005, 6, 18, Math.PI), mat(0x241610, 0.7)), 0, 0.004, 0.014, 1, 1.12, 0.6);
       var lid = sph(eyeG, 0.0345, skin, 0, 0.020, 0.004, 1.0, 0.62, 0.5);
       lid.visible = false;
       c.eyes.push({ g: eyeG, iris: irisG, lid: lid, side: sd });
@@ -669,11 +687,16 @@ var CharacterTemplate = (function () {
     if (cfg.outfit === "sari" && c.torso) {
       var anchal = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.55, 4, 7),
         new THREE.MeshStandardMaterial({ color: cfg.sariColor || cfg.topColor, roughness: 0.92, side: THREE.DoubleSide }));
-      anchal.position.set(0.16 * build, 0.245, -0.19);
+      anchal.position.set(-0.17 * build, 0.26, -0.2);
+      anchal.material = c.sashMat.clone();
+      anchal.material.side = THREE.DoubleSide;
       anchal.castShadow = true;
       c.torso.add(anchal);
       simCloth(anchal, 0.7, 0.02);
     }
+    Polish.apply(c);
+    Style.apply(c);
+    Face.attach(c);
     return c;
   }
   return { create: create };
