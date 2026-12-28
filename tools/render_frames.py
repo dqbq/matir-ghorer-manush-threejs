@@ -1,23 +1,31 @@
-"""Deterministic frame-step render of Scene 01 (one shard)."""
-import base64, os, sys, time
+"""Deterministic frame-step render (one shard).
+
+Captures the whole #stage element, so the title card, subtitles and
+fade are the exact HTML/CSS the player shows — nothing re-typeset.
+Usage: render_frames.py <scene 1|2> <start> <end> <fps> <outdir>
+"""
+import os, sys, time
 from playwright.sync_api import sync_playwright
-start, end, fps = float(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3])
-out = sys.argv[4]; os.makedirs(out, exist_ok=True)
+scene, start, end, fps = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4])
+out = sys.argv[5]; os.makedirs(out, exist_ok=True)
+mod = 'Scene01' if scene == '1' else 'Scene02'
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader'])
     page = b.new_page(viewport={'width': 760, 'height': 1400})
-    page.goto('http://localhost:8931/index.html')
+    page.goto(f'http://localhost:8931/index.html?scene={scene}')
     page.wait_for_timeout(3000)
-    page.add_style_tag(content='.stage{width:720px!important;height:1280px!important;max-width:none!important}')
-    page.evaluate('() => { window.requestAnimationFrame=()=>0; started=true; resize(); }')
+    page.add_style_tag(content=(
+        '.stage{width:720px!important;height:1280px!important;max-width:none!important}'
+        '.tabs,.controls,.hud,.big-play{display:none!important}'))
+    page.evaluate('() => { window.requestAnimationFrame=()=>0; started=true; playing=false; resize(); }')
     page.wait_for_timeout(500)
+    stage = page.locator('#stage')
     t0 = time.time()
     for i in range(int(start*fps), int(end*fps)):
         t = i/fps
-        data = page.evaluate(
-            '(t)=>{tNow=t;ambNow=t;Scene01.update(t,t);'
-            'renderer.render(Scene01.scene,Scene01.camera);'
-            'return renderer.domElement.toDataURL("image/jpeg",0.9)}', t)
-        open(f'{out}/f{i:04d}.jpg', 'wb').write(base64.b64decode(data.split(',')[1]))
-    print('shard', start, end, 'frames', int((end-start)*fps), 'in', round(time.time()-t0,1), 's')
+        page.evaluate(
+            f'(t)=>{{tNow=t;ambNow=t;ended=false;{mod}.update(t,t);refreshUI();'
+            f'renderer.render({mod}.scene,{mod}.camera);}}', t)
+        stage.screenshot(path=f'{out}/f{i:04d}.jpg', type='jpeg', quality=90)
+    print('scene', scene, 'shard', start, end, 'in', round(time.time()-t0, 1), 's')
     b.close()

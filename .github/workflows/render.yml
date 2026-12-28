@@ -1,13 +1,17 @@
-name: Render Scene 01 video
+name: Render video
 on:
   workflow_dispatch:
+    inputs:
+      scene:
+        description: 'Scene number (1 or 2)'
+        default: '1'
 jobs:
   frames:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,8 +21,10 @@ jobs:
         run: |
           python3 -m http.server 8931 &
           sleep 2
-          START=$(( ${{ matrix.shard }} * 5 )); END=$(( START + 5 ))
-          python3 tools/render_frames.py $START $END 24 frames
+          if [ "${{ inputs.scene }}" = "2" ]; then DUR=70; else DUR=60; fi
+          START=$(python3 -c "print($DUR*${{ matrix.shard }}/14)")
+          END=$(python3 -c "print($DUR*(${{ matrix.shard }}+1)/14)")
+          python3 tools/render_frames.py ${{ inputs.scene }} $START $END 24 frames
       - uses: actions/upload-artifact@v4
         with:
           name: frames-${{ matrix.shard }}
@@ -31,18 +37,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: allframes, merge-multiple: true }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core
-      - name: Assemble mp4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Assemble mp4 (HTML subtitles already in frames)
         run: |
           ls allframes | wc -l
-          python3 tools/make_ass.py
-          ffmpeg -y -framerate 24 -i allframes/f%04d.jpg -i audio/scene01-full.mp3 \
-            -vf "scale=1080:1920:flags=lanczos,ass=/tmp/subs.ass,fade=t=out:st=58.7:d=1.3" \
-            -t 60 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
-            -c:a aac -b:a 160k -shortest scene01-threejs-final.mp4
-          ffprobe -v error -show_entries format=duration,size -of csv=p=0 scene01-threejs-final.mp4
+          if [ "${{ inputs.scene }}" = "2" ]; then DUR=70; AUD=audio/scene02-full.mp3; else DUR=60; AUD=audio/scene01-full.mp3; fi
+          ffmpeg -y -framerate 24 -i allframes/f%04d.jpg -i $AUD \
+            -vf "scale=1080:1920:flags=lanczos" \
+            -t $DUR -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
+            -c:a aac -b:a 160k -shortest scene0${{ inputs.scene }}-final.mp4
+          ffprobe -v error -show_entries format=duration,size -of csv=p=0 scene0${{ inputs.scene }}-final.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: scene01-video
-          path: scene01-threejs-final.mp4
+          name: scene0${{ inputs.scene }}-video
+          path: scene0${{ inputs.scene }}-final.mp4
           retention-days: 14
