@@ -105,7 +105,7 @@ var Scene02 = (function () {
     add(Props.PalmTree({ height: p[2], lean: p[3] }), p[0], 0, p[1], p[4]);
   });
   add(Props.MangoTree({ scale: 1.15 }), 6.6, 0, -6.2);
-  add(Props.MangoTree({ scale: 0.95 }), -5.2, 0, -5.6);
+  add(Props.MangoTree({ scale: 0.95 }), -3.4, 0, -10.6);
   add(Props.FarScenery());
   [[-5.9, -4.6, 0.7], [-6.4, -4.3, 0.5], [5.6, -2.2, 0.45]].forEach(function (p) {
     add(Props.ClayPot({ scale: p[2] }), p[0], 0, p[1]);
@@ -188,7 +188,7 @@ var Scene02 = (function () {
     Pose.idle(kader, amb, 1.2);
     var kaderU = seg(t, 24, 28); // walks from uthan to gate as Rahim approaches
     kader.group.position.set(lerp(1.15, 1.05, kaderU), 0, lerp(-3.55, -3.15, kaderU));
-    kader.group.rotation.y = track(t, [[0, 0.85], [20, 0.85], [24, 0.35], [28, 0.18], [70, 0.18]]);
+    kader.group.rotation.y = track(t, [[0, 0.85], [20, 0.85], [24, 0.5], [28, 0.72], [70, 0.72]]);
     Pose.breathe(kader, amb, 1, 0.94, 1.3);
     kader.torso.rotation.x = -0.03 - laugh * 0.10 + (laugh > 0.05 ? Math.sin(amb * 9) * 0.035 * laugh : 0);
     kader.torso.rotation.z = Math.sin(amb * 0.8 + 1) * 0.012 + laugh * 0.05;
