@@ -20,7 +20,7 @@ function resize() {
   var w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w, h);
-  [Scene01.camera, Scene02.camera, LibraryScene.camera].forEach(function (cam) {
+  [Scene01.camera, Scene02.camera, Scene03.camera, LibraryScene.camera].forEach(function (cam) {
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
   });
@@ -47,6 +47,7 @@ var progKnob = document.getElementById("progKnob");
 var timeLabel = document.getElementById("timeLabel");
 var tabScene = document.getElementById("tabScene");
 var tabScene2 = document.getElementById("tabScene2");
+var tabScene3 = document.getElementById("tabScene3");
 var tabLibrary = document.getElementById("tabLibrary");
 var titleScene = document.getElementById("titleScene");
 var captionUnder = document.getElementById("captionUnder");
@@ -54,7 +55,9 @@ var SCENES = {
   scene:  { mod: Scene01, label: "দৃশ্য ১", title: "দৃশ্য ১ — গ্রামের সকাল",
             cap: "গ্রামের সকাল · প্রায় ১ মিনিট", voice: "audio/scene01-full.mp3?v=4" },
   scene2: { mod: Scene02, label: "দৃশ্য ২", title: "দৃশ্য ২ — দুই ভাই, দুই জীবন",
-            cap: "দুই ভাই, দুই জীবন · প্রায় ১ মিনিট ১০ সেকেন্ড", voice: "audio/scene02-full.mp3" }
+            cap: "দুই ভাই, দুই জীবন · প্রায় ১ মিনিট ১০ সেকেন্ড", voice: "audio/scene02-full.mp3" },
+  scene3: { mod: Scene03, label: "দৃশ্য ৩", title: "দৃশ্য ৩ — আত্মীয়ের বাড়ির দাওয়াত",
+            cap: "আত্মীয়ের বাড়ির দাওয়াত · প্রায় ১ মিনিট ২০ সেকেন্ড", voice: "audio/scene03-full.mp3" }
 };
 var DURATION = Scene01.DURATION, SUBS = Scene01.SUBS;
 var BN = "০১২৩৪৫৬৭৮৯";
@@ -74,6 +77,8 @@ var lastSubKey = "";
 function refreshUI() {
   var hookText = mode === "scene2"
     ? "একই বাবার দুই ছেলে—তবু জীবন দুজনের আলাদা।"
+    : mode === "scene3"
+    ? "দাওয়াতে গিয়েও যাদের ডাক পড়ল না।"
     : "আজ মিতুর আবদার—একটা ডিম।";
   hookLine.textContent = hookText;
   var hookVisible = started && !ended && tNow >= 0.15 && tNow < 4.2;
@@ -130,6 +135,7 @@ function setMode(next) {
   document.body.classList.toggle("lib", mode === "library");
   tabScene.setAttribute("aria-selected", mode === "scene" ? "true" : "false");
   tabScene2.setAttribute("aria-selected", mode === "scene2" ? "true" : "false");
+  tabScene3.setAttribute("aria-selected", mode === "scene3" ? "true" : "false");
   tabLibrary.setAttribute("aria-selected", mode === "library" ? "true" : "false");
   if (mode === "library") {
     wasPlaying = playing;
@@ -155,16 +161,18 @@ function setMode(next) {
 }
 tabScene.addEventListener("click", function () { setMode("scene"); });
 tabScene2.addEventListener("click", function () { setMode("scene2"); });
+tabScene3.addEventListener("click", function () { setMode("scene3"); });
 tabLibrary.addEventListener("click", function () { setMode("library"); });
 /* Deep link: ?scene=2 (or #scene2) opens Scene 2 directly, no tab click
    needed — also the shareable link for episode 2. Tab clicks keep the
    URL in sync so a copied link reopens the same scene. */
 var deepScene = new URLSearchParams(location.search).get("scene");
 if (deepScene === "2" || location.hash === "#scene2") setMode("scene2");
+else if (deepScene === "3" || location.hash === "#scene3") setMode("scene3");
 else if (deepScene === "library" || location.hash === "#library") setMode("library");
-[tabScene, tabScene2, tabLibrary].forEach(function (tab) {
+[tabScene, tabScene2, tabScene3, tabLibrary].forEach(function (tab) {
   tab.addEventListener("click", function () {
-    var q = mode === "scene2" ? "?scene=2" : mode === "library" ? "?scene=library" : "";
+    var q = mode === "scene2" ? "?scene=2" : mode === "scene3" ? "?scene=3" : mode === "library" ? "?scene=library" : "";
     history.replaceState(null, "", location.pathname + q);
   });
 });
@@ -202,6 +210,7 @@ renderer.domElement.addEventListener("click", function () {
 resize();
 Scene01.update(0, 0);
 Scene02.update(0, 0);
+Scene03.update(0, 0);
 LibraryScene.update(0);
 refreshUI();
 var lastTs = performance.now();
