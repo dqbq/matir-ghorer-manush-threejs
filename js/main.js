@@ -148,6 +148,18 @@ function setMode(next) {
 tabScene.addEventListener("click", function () { setMode("scene"); });
 tabScene2.addEventListener("click", function () { setMode("scene2"); });
 tabLibrary.addEventListener("click", function () { setMode("library"); });
+/* Deep link: ?scene=2 (or #scene2) opens Scene 2 directly, no tab click
+   needed — also the shareable link for episode 2. Tab clicks keep the
+   URL in sync so a copied link reopens the same scene. */
+var deepScene = new URLSearchParams(location.search).get("scene");
+if (deepScene === "2" || location.hash === "#scene2") setMode("scene2");
+else if (deepScene === "library" || location.hash === "#library") setMode("library");
+[tabScene, tabScene2, tabLibrary].forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    var q = mode === "scene2" ? "?scene=2" : mode === "library" ? "?scene=library" : "";
+    history.replaceState(null, "", location.pathname + q);
+  });
+});
 bigPlay.addEventListener("click", startPlay);
 playBtn.addEventListener("click", togglePlay);
 replayBtn.addEventListener("click", function () {
