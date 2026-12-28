@@ -41,46 +41,4 @@
   PropPolish.apply(Scene01.scene, Scene01.cast);
   cartoon(Scene02.scene);
   cartoon(Scene01.scene);
-
-  /* [start, subject, angle, frame height, end height] or [start, "fixed", position, look-at] */
-  var SHOTS = [
-    [0], [8, "fixed", [6.2, 4.3, 4.6], [1.6, 1.0, -3.4]],
-    [12, "rafik", -0.45, 1.7, 1.45], [17.5, "kader", 0.8, 1.8, 1.55],
-    [20, "road"], [28, "kader", 1.15, 2.3, 2.0], [30.5, "rahim", 3.05, 1.6, 1.45],
-    [33, "fixed", [5.7, 2.1, -2.3], [1.5, 1.2, -2.6]], [36.5, "rahim", 3.0, 1.55, 1.35],
-    [40, "kader", 1.15, 1.6, 1.4], [44.5, "rahim", 3.0, 1.5, 1.15],
-    [50, "kader", 1.15, 1.6, 1.4], [54, "fixed", [5.2, 2.3, -2.3], [1.6, 1.15, -2.7]],
-    [56, "rafik", -1.2, 1.5, 1.3], [59.5, "rahim", 2.45, 1.25, 0.9],
-    [63.5, "leave"]
-  ];
-  var cam = Scene02.camera, cast = Scene02.cast, head = new THREE.Vector3(), update = Scene02.update;
-  function headOf(c) {
-    c.group.updateMatrixWorld(true); c.headInner.getWorldPosition(head);
-    head.y += 0.12 * c.group.scale.y;
-  }
-  Scene02.update = function (t, amb) {
-    update(t, amb);
-    var i = 0;
-    while (i < SHOTS.length - 1 && t >= SHOTS[i + 1][0]) i++;
-    var s = SHOTS[i], u = Utils.seg(t, s[0], (SHOTS[i + 1] || [70])[0]);
-    if (!s[1]) return; // opening pan stays
-    if (s[1] === "fixed") {
-      cam.position.fromArray(s[2]);
-      cam.position.lerp(head.fromArray(s[3]), u * 0.08);
-      cam.lookAt(head.fromArray(s[3]));
-    } else if (s[1] === "road") {
-      headOf(cast.rahim);
-      cam.position.set(head.x - 3.4, 2.3, head.z - 1.0 + u * 0.3);
-      cam.lookAt(head.x, head.y - 0.45, head.z);
-    } else if (s[1] === "leave") { // high angle from the gate as he walks away
-      headOf(cast.rahim);
-      cam.position.set(0.4, 3.5, 0.3);
-      cam.lookAt(head.x, head.y - 0.4, head.z);
-    } else {
-      headOf(cast[s[1]]);
-      var h = Utils.lerp(s[3], s[4], u), d = h / (2 * Math.tan(cam.fov * Math.PI / 360));
-      cam.position.set(head.x + Math.sin(s[2]) * d, head.y + 0.1 * d, head.z + Math.cos(s[2]) * d);
-      cam.lookAt(head.x, head.y - h * 0.11, head.z);
-    }
-  };
 })();
