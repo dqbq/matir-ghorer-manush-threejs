@@ -1,10 +1,18 @@
 "use strict";
-/* Voice — Scene 01 full soundtrack: dialogue + emotional banshi/pad
-   background music in one 60s track (audio/scene01-full.mp3?v=4),
-   synced to the player timeline. Seek-safe pure function. */
+/* Voice — per-scene full soundtrack (dialogue + background music),
+   synced to the player timeline. setTrack() switches scene audio.
+   Seek-safe pure function. */
 var Voice = (function () {
   var track = new Audio("audio/scene01-full.mp3?v=4");
   track.preload = "auto";
+  var currentSrc = "audio/scene01-full.mp3?v=4";
+  function setTrack(src) {
+    if (src === currentSrc) return;
+    currentSrc = src;
+    track.pause();
+    track.src = src;
+    track.load();
+  }
   function stopAll() { if (!track.paused) track.pause(); }
   function sync(t, active) {
     if (!active) { stopAll(); return; }
@@ -13,5 +21,5 @@ var Voice = (function () {
     }
     if (track.paused) track.play().catch(function () {});
   }
-  return { sync: sync, stopAll: stopAll };
+  return { sync: sync, stopAll: stopAll, setTrack: setTrack };
 })();

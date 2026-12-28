@@ -129,6 +129,7 @@
 <div class="stage-wrap">
   <div class="tabs" role="tablist" aria-label="দৃশ্য বা কম্পোনেন্ট লাইব্রেরি">
     <button id="tabScene" role="tab" aria-selected="true">দৃশ্য ১</button>
+    <button id="tabScene2" role="tab" aria-selected="false">দৃশ্য ২</button>
     <button id="tabLibrary" role="tab" aria-selected="false">কম্পোনেন্ট লাইব্রেরি</button>
   </div>
   <div class="stage" id="stage">
@@ -137,7 +138,7 @@
     <div class="title-card" id="titleCard">
       <div class="film">মাটির ঘরের মানুষ</div>
       <div class="rule"></div>
-      <div class="scene">দৃশ্য ১ — গ্রামের সকাল</div>
+      <div class="scene" id="titleScene">দৃশ্য ১ — গ্রামের সকাল</div>
     </div>
     <div class="lib-title">
       <div class="film">কম্পোনেন্ট লাইব্রেরি</div>
@@ -171,7 +172,7 @@
     </div>
   </div>
   <div class="under">
-    <div class="caption-under">মাটির ঘরের মানুষ · দৃশ্য ১ — Three.js-এ তৈরি</div>
+    <div class="caption-under" id="captionUnder">মাটির ঘরের মানুষ · দৃশ্য ১ — Three.js-এ তৈরি</div>
     <div class="lib-legend" aria-label="কম্পোনেন্টের তালিকা">
       <span>চরিত্র টেমপ্লেট ×৭</span><span>মাটির ঘর</span><span>পাকা বাড়ি</span><span>মাটির চুলা</span>
       <span>তালগাছ</span><span>আমগাছ</span><span>বাঁশের বেড়া</span><span>কাপড়ের দড়ি</span>
@@ -190,6 +191,7 @@
 <script src="js/face.js"></script>
 <script src="js/polish.js"></script>
 <script src="js/scene01.js"></script>
+<script src="js/scene02.js"></script>
 <script src="js/life.js"></script>
 <script src="js/lipdata.js"></script>
 <script src="js/cinema.js"></script>

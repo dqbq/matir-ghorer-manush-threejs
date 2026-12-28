@@ -20,7 +20,7 @@ function resize() {
   var w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w, h);
-  [Scene01.camera, LibraryScene.camera].forEach(function (cam) {
+  [Scene01.camera, Scene02.camera, LibraryScene.camera].forEach(function (cam) {
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
   });
@@ -44,7 +44,16 @@ var progFill = document.getElementById("progFill");
 var progKnob = document.getElementById("progKnob");
 var timeLabel = document.getElementById("timeLabel");
 var tabScene = document.getElementById("tabScene");
+var tabScene2 = document.getElementById("tabScene2");
 var tabLibrary = document.getElementById("tabLibrary");
+var titleScene = document.getElementById("titleScene");
+var captionUnder = document.getElementById("captionUnder");
+var SCENES = {
+  scene:  { mod: Scene01, label: "দৃশ্য ১", title: "দৃশ্য ১ — গ্রামের সকাল",
+            cap: "গ্রামের সকাল · প্রায় ১ মিনিট", voice: "audio/scene01-full.mp3?v=4" },
+  scene2: { mod: Scene02, label: "দৃশ্য ২", title: "দৃশ্য ২ — দুই ভাই, দুই জীবন",
+            cap: "দুই ভাই, দুই জীবন · প্রায় ১ মিনিট ১০ সেকেন্ড", voice: "audio/scene02-full.mp3" }
+};
 var DURATION = Scene01.DURATION, SUBS = Scene01.SUBS;
 var BN = "০১২৩৪৫৬৭৮৯";
 function bnNum(n) { return String(n).split("").map(function (ch) { return BN[+ch] || ch; }).join(""); }
@@ -74,7 +83,7 @@ function refreshUI() {
     }
   }
   subtitleEl.classList.toggle("show", !!cur && started && !ended);
-  var fade = seg(tNow, 58.7, 60);
+  var fade = seg(tNow, DURATION - 1.3, DURATION);
   if (started && tNow < 1.6) fade = Math.max(fade, 1 - seg(tNow, 0, 1.4));
   fadeBlack.style.opacity = ended ? 1 : fade.toFixed(3);
   var pct = (tNow / DURATION) * 100;
@@ -86,7 +95,7 @@ function refreshUI() {
   if (ended) {
     bigPlay.classList.remove("hidden");
     bigCap.textContent = "আবার দেখুন";
-    bigSub.textContent = "দৃশ্য ১ শেষ";
+    bigSub.textContent = SCENES[mode].label + " শেষ";
     bigDisc.innerHTML = '<svg class="replay" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON_REPLAY + '"/></svg>';
   } else if (!started) {
     bigPlay.classList.remove("hidden");
@@ -101,27 +110,43 @@ function startPlay() {
   refreshUI();
 }
 function togglePlay() {
-  if (mode !== "scene") return;
+  if (mode === "library") return;
   if (!started || ended) { startPlay(); return; }
   playing = !playing;
   refreshUI();
 }
 function setMode(next) {
   if (next === mode) return;
+  var prev = mode;
   mode = next;
   document.body.classList.toggle("lib", mode === "library");
   tabScene.setAttribute("aria-selected", mode === "scene" ? "true" : "false");
+  tabScene2.setAttribute("aria-selected", mode === "scene2" ? "true" : "false");
   tabLibrary.setAttribute("aria-selected", mode === "library" ? "true" : "false");
   if (mode === "library") {
     wasPlaying = playing;
     playing = false;
-  } else if (wasPlaying && !ended) {
-    playing = true;
-    wasPlaying = false;
+  } else {
+    if (prev !== "library") {
+      tNow = 0; started = false; ended = false; playing = false; lastSubKey = "";
+      Voice.stopAll();
+    } else if (wasPlaying && !ended) {
+      playing = true;
+      wasPlaying = false;
+    }
+    var sc = SCENES[mode];
+    DURATION = sc.mod.DURATION; SUBS = sc.mod.SUBS;
+    titleScene.textContent = sc.title;
+    captionUnder.textContent = "মাটির ঘরের মানুষ · " + sc.label + " — Three.js-এ তৈরি";
+    bigCap.textContent = sc.label + " দেখুন";
+    bigSub.textContent = sc.cap;
+    progressEl.setAttribute("aria-valuemax", DURATION);
+    Voice.setTrack(sc.voice);
   }
   refreshUI();
 }
 tabScene.addEventListener("click", function () { setMode("scene"); });
+tabScene2.addEventListener("click", function () { setMode("scene2"); });
 tabLibrary.addEventListener("click", function () { setMode("library"); });
 bigPlay.addEventListener("click", startPlay);
 playBtn.addEventListener("click", togglePlay);
@@ -138,7 +163,7 @@ progressEl.addEventListener("click", function (e) {
   refreshUI();
 });
 document.addEventListener("keydown", function (e) {
-  if (mode !== "scene") return;
+  if (mode === "library") return;
   if (e.code === "Space" || e.key === " ") { e.preventDefault(); togglePlay(); }
   else if (e.key === "ArrowRight") {
     started = true; ended = false;
@@ -151,11 +176,12 @@ document.addEventListener("keydown", function (e) {
   }
 });
 renderer.domElement.addEventListener("click", function () {
-  if (mode === "scene" && started && !ended) togglePlay();
+  if (mode !== "library" && started && !ended) togglePlay();
 });
 
 resize();
 Scene01.update(0, 0);
+Scene02.update(0, 0);
 LibraryScene.update(0);
 refreshUI();
 var lastTs = performance.now();
@@ -174,10 +200,11 @@ function frame(ts) {
         tNow += dt;
         if (tNow >= DURATION) { tNow = DURATION; playing = false; ended = true; }
       }
-      Scene01.update(tNow, ambNow);
+      var curScene = SCENES[mode].mod;
+      curScene.update(tNow, ambNow);
       Voice.sync(tNow, playing && started && !ended, SUBS);
       refreshUI();
-      renderer.render(Scene01.scene, Scene01.camera);
+      renderer.render(curScene.scene, curScene.camera);
     }
   } catch (err) {
     if (!errorShown) { errorShown = true; showErr(err && err.message ? err.message : String(err)); }
