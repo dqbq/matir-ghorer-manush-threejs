@@ -22,7 +22,8 @@
   }
   // loudness of the recorded clip opens the jaw; the text picks the lip shape
   Pose.viseme = function (c, sub, t) {
-    var env = LIPDATA[Scene01.SUBS.indexOf(sub)] || "";
+    var k1 = Scene01.SUBS.indexOf(sub);
+    var env = (k1 >= 0 ? LIPDATA[k1] : LIPDATA2[Scene02.SUBS.indexOf(sub)]) || "";
     var f = Math.floor((t - sub.a + 0.03) * 30), level = (+env[f] || 0) / 9;
     if (level < 0.08) { c.rig.to = [0, 1]; return; }
     var data = cache[sub.text] || (cache[sub.text] = syllables(sub.text));
