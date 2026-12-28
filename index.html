@@ -51,6 +51,19 @@
     text-shadow: 0 2px 18px rgba(40,16,0,.75), 0 1px 3px rgba(40,16,0,.9); padding: 0 18px;
   }
   .title-card.show { opacity: 1; transform: none; }
+  .hook-card {
+    position: absolute; z-index: 3; left: 7%; right: 7%; top: 31%;
+    text-align: center; pointer-events: none; opacity: 0; transform: translateY(14px) scale(.98);
+    transition: opacity .32s ease, transform .42s cubic-bezier(.2,.8,.2,1);
+    text-shadow: 0 3px 20px rgba(0,0,0,.95), 0 1px 4px rgba(0,0,0,.95);
+  }
+  .hook-card.show { opacity: 1; transform: none; }
+  .hook-card .eyebrow { display: block; color: #ffd18a; font-size: clamp(12px,3.5vw,15px);
+    font-weight: 800; letter-spacing: .16em; margin-bottom: 9px; }
+  .hook-card .line { display: block; color: #fff8e9; font-size: clamp(24px,7.2vw,36px);
+    font-weight: 800; line-height: 1.38; text-wrap: balance; }
+  .hook-card .underline { display: block; width: 54px; height: 3px; border-radius: 4px;
+    margin: 13px auto 0; background: #e9a64c; box-shadow: 0 0 18px rgba(233,166,76,.6); }
   .title-card .film { font-size: clamp(30px, 9.5vw, 46px); font-weight: 800; color: #fff3da; line-height: 1.25; }
   .title-card .scene { margin-top: 6px; font-size: clamp(15px, 4.6vw, 20px); font-weight: 600; color: #ffd98f; }
   .title-card .rule { width: 74px; height: 2px; margin: 12px auto 0;
@@ -114,7 +127,7 @@
     font-size: 12px; font-weight: 600; color: #ecd9b4; padding: 3px 10px; border-radius: 999px;
     background: rgba(46,30,15,.85); border: 1px solid rgba(255,214,150,.25);
   }
-  body.lib .hud, body.lib .subtitle, body.lib .title-card, body.lib .big-play,
+  body.lib .hud, body.lib .subtitle, body.lib .title-card, body.lib .hook-card, body.lib .big-play,
   body.lib .fadeblack, body.lib .caption-under { display: none !important; }
   body.lib .lib-title { display: block; }
   body.lib .lib-legend { display: flex; }
@@ -139,6 +152,11 @@
       <div class="film">মাটির ঘরের মানুষ</div>
       <div class="rule"></div>
       <div class="scene" id="titleScene">দৃশ্য ১ — গ্রামের সকাল</div>
+    </div>
+    <div class="hook-card" id="hookCard" aria-hidden="true">
+      <span class="eyebrow">একটি পরিবারের গল্প</span>
+      <span class="line" id="hookLine">আজ মিতুর আবদার—একটা ডিম।</span>
+      <span class="underline"></span>
     </div>
     <div class="lib-title">
       <div class="film">কম্পোনেন্ট লাইব্রেরি</div>
@@ -182,24 +200,24 @@
   </div>
 </div>
 
-<script src="js/vendor/three.min.js?v=9"></script>
-<script src="js/utils.js?v=9"></script>
-<script src="js/props.js?v=9"></script>
-<script src="js/character-template.js?v=9"></script>
-<script src="js/characters.js?v=9"></script>
-<script src="js/pose.js?v=9"></script>
-<script src="js/face.js?v=9"></script>
-<script src="js/polish.js?v=9"></script>
-<script src="js/prop-polish.js?v=9"></script>
-<script src="js/scene01.js?v=9"></script>
-<script src="js/scene02.js?v=9"></script>
-<script src="js/life.js?v=9"></script>
-<script src="js/lipdata.js?v=9"></script>
-<script src="js/cinema.js?v=9"></script>
-<script src="js/stage.js?v=9"></script>
-<script src="js/camera.js?v=9"></script>
-<script src="js/library.js?v=9"></script>
-<script src="js/voice.js?v=9"></script>
-<script src="js/main.js?v=9"></script>
+<script src="js/vendor/three.min.js?v=10"></script>
+<script src="js/utils.js?v=10"></script>
+<script src="js/props.js?v=10"></script>
+<script src="js/character-template.js?v=10"></script>
+<script src="js/characters.js?v=10"></script>
+<script src="js/pose.js?v=10"></script>
+<script src="js/face.js?v=10"></script>
+<script src="js/polish.js?v=10"></script>
+<script src="js/prop-polish.js?v=10"></script>
+<script src="js/scene01.js?v=10"></script>
+<script src="js/scene02.js?v=10"></script>
+<script src="js/life.js?v=10"></script>
+<script src="js/lipdata.js?v=10"></script>
+<script src="js/cinema.js?v=10"></script>
+<script src="js/stage.js?v=10"></script>
+<script src="js/camera.js?v=10"></script>
+<script src="js/library.js?v=10"></script>
+<script src="js/voice.js?v=10"></script>
+<script src="js/main.js?v=10"></script>
 </body>
 </html>

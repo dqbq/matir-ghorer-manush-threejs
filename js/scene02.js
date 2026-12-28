@@ -234,7 +234,9 @@ var Scene02 = (function () {
     if (t < 60) {
       var inU = seg(t, 20, 30.2);
       var inPos = rahimInCurve.getPointAt(inU);
-      var inWalk = seg(t, 20, 20.8) * (1 - seg(t, 29.4, 30.2));
+      // Rahim traverses this entire long road approach; keep his gait active
+      // for the travel, fading only as he reaches the gate and comes to rest.
+      var inWalk = seg(t, 20, 20.35) * (1 - seg(t, 29.55, 30.2));
       if (inWalk > 0.01) rahimBob = Pose.walk(rahim, Pose.gait(rahim, rahimInCurve.getLength() * inU), inWalk);
       rahim.group.position.set(inPos.x, rahimBob, inPos.z);
       rahim.group.rotation.y = Utils.blendAngle(Utils.curveYaw(rahimInCurve, inU), Math.PI + 0.22, seg(t, 29.2, 30.2));

@@ -26,3 +26,10 @@ js/main.js                  Player UI + main loop
 ```
 
 Serve over HTTP (GitHub Pages or any static server); opening via `file://` also works since scripts are plain, not modules.
+
+
+## Animation / retention patch (2026-12-28)
+
+- Rahim's Scene 01 entrance now begins at the same timeline point that makes him visible; his walk cycle is synchronized with the full path instead of appearing to stand and then glide.
+- Rahim's longer Scene 02 road approach now keeps a continuous gait for the full journey and eases into a stop at the gate.
+- Both scenes open with a short, readable Bengali story hook before the film title card. The hook copy is scene-specific and disappears before dialogue subtitles begin.

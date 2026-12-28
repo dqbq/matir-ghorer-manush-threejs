@@ -219,9 +219,12 @@ var Scene01 = (function () {
     Pose.idle(rahim, amb, 4.0);
     var holdAmt = seg(t, 35.5, 36.3);
     if (t < 51.5) {
-      var inU = seg(t, 29.0, 31.5);
+      // Start the path on the exact frame Rahim appears. Previously he was
+      // visible at the origin for 0.35s, then slid along the path while his
+      // walk cycle ran for only 0.6s — the result looked like standing/gliding.
+      var inU = seg(t, 28.65, 31.5);
       var inPos = rahimInCurve.getPointAt(inU);
-      var inWalk = seg(t, 29.0, 29.6) * (1 - seg(t, 30.9, 31.5));
+      var inWalk = seg(t, 28.65, 28.9) * (1 - seg(t, 31.0, 31.5));
       if (inWalk > 0.01) rahimBob = Pose.walk(rahim, Pose.gait(rahim, rahimInCurve.getLength() * inU), inWalk);
       rahim.group.position.set(inPos.x, rahimBob, inPos.z);
       rahim.group.rotation.y = t < 29 ? 0.3

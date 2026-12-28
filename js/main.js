@@ -28,6 +28,8 @@ function resize() {
 window.addEventListener("resize", resize);
 
 var titleCard = document.getElementById("titleCard");
+var hookCard = document.getElementById("hookCard");
+var hookLine = document.getElementById("hookLine");
 var subtitleEl = document.getElementById("subtitle");
 var subWho = document.getElementById("subWho");
 var subLine = document.getElementById("subLine");
@@ -70,7 +72,13 @@ var tNow = 0, ambNow = 0, playing = false, started = false, ended = false;
 var wasPlaying = false;
 var lastSubKey = "";
 function refreshUI() {
-  titleCard.classList.toggle("show", !started || (tNow > 0.3 && tNow < 7.8 && !ended));
+  var hookText = mode === "scene2"
+    ? "একই বাবার দুই ছেলে—তবু জীবন দুজনের আলাদা।"
+    : "আজ মিতুর আবদার—একটা ডিম।";
+  hookLine.textContent = hookText;
+  var hookVisible = started && !ended && tNow >= 0.15 && tNow < 4.2;
+  hookCard.classList.toggle("show", hookVisible);
+  titleCard.classList.toggle("show", !started || (tNow > 4.2 && tNow < 7.8 && !ended));
   var cur = null;
   for (var i = 0; i < SUBS.length; i++) if (tNow >= SUBS[i].a && tNow <= SUBS[i].b) { cur = SUBS[i]; break; }
   var key = cur ? cur.who + cur.a : "";
