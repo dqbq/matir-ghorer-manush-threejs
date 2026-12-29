@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       scene:
-        description: 'Scene number (1, 2 or 3)'
+        description: 'Scene number (1, 2, 3 or 4)'
         default: '1'
 jobs:
   frames:
@@ -21,7 +21,7 @@ jobs:
         run: |
           python3 -m http.server 8931 &
           sleep 2
-          if [ "${{ inputs.scene }}" = "3" ]; then DUR=80; elif [ "${{ inputs.scene }}" = "2" ]; then DUR=70; else DUR=60; fi
+          if [ "${{ inputs.scene }}" = "4" ]; then DUR=75; elif [ "${{ inputs.scene }}" = "3" ]; then DUR=80; elif [ "${{ inputs.scene }}" = "2" ]; then DUR=70; else DUR=60; fi
           START=$(python3 -c "print($DUR*${{ matrix.shard }}/14)")
           END=$(python3 -c "print($DUR*(${{ matrix.shard }}+1)/14)")
           python3 tools/render_frames.py ${{ inputs.scene }} $START $END 24 frames
@@ -41,7 +41,7 @@ jobs:
       - name: Assemble mp4 (HTML subtitles already in frames)
         run: |
           ls allframes | wc -l
-          if [ "${{ inputs.scene }}" = "3" ]; then DUR=80; AUD=audio/scene03-full.mp3; elif [ "${{ inputs.scene }}" = "2" ]; then DUR=70; AUD=audio/scene02-full.mp3; else DUR=60; AUD=audio/scene01-full.mp3; fi
+          if [ "${{ inputs.scene }}" = "4" ]; then DUR=75; AUD=audio/scene04-full.mp3; elif [ "${{ inputs.scene }}" = "3" ]; then DUR=80; AUD=audio/scene03-full.mp3; elif [ "${{ inputs.scene }}" = "2" ]; then DUR=70; AUD=audio/scene02-full.mp3; else DUR=60; AUD=audio/scene01-full.mp3; fi
           ffmpeg -y -framerate 24 -i allframes/f%04d.jpg -i $AUD \
             -vf "scale=1080:1920:flags=lanczos" \
             -t $DUR -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
