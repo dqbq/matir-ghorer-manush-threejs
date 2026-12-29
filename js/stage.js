@@ -37,8 +37,10 @@
     [[0, 0, 1], [0.3, 0.05, 0.75], [-0.28, 0.08, 0.7]].forEach(function (d) { put(bushGeo, i % 2 ? 0x4f8a34 : 0x6da53c, p[0] + d[0], 0.2 * d[2], p[1] + d[1], d[2], d[2] * 0.85); });
     for (var f = 0; f < 5; f++) put(petal, [0xff5a6e, 0xffd23f, 0xffffff][(i + f) % 3], p[0] - 0.3 + f * 0.15, 0.34 + (f % 2) * 0.1, p[1] + 0.27, 1, 1);
   });
+  PropPolish.apply(Scene03.scene, Scene03.cast);
   PropPolish.apply(Scene02.scene, Scene02.cast);
   PropPolish.apply(Scene01.scene, Scene01.cast);
+  cartoon(Scene03.scene);
   cartoon(Scene02.scene);
   cartoon(Scene01.scene);
 })();

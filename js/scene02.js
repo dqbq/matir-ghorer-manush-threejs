@@ -254,7 +254,7 @@ var Scene02 = (function () {
     } else {
       var outU = seg(t, 63.5, 70);
       var outPos = rahimOutCurve.getPointAt(outU);
-      var outWalk = seg(t, 63.5, 64.3);
+      var outWalk = seg(t, 63.5, 64.2) * (1 - seg(t, 69.2, 70));
       if (outWalk > 0.01) rahimBob = Pose.walk(rahim, Pose.gait(rahim, rahimOutCurve.getLength() * outU), outWalk);
       rahim.group.position.set(outPos.x, rahimBob, outPos.z);
       rahim.group.rotation.y = Utils.blendAngle(2.35, Utils.curveYaw(rahimOutCurve, outU), seg(t, 63.2, 64.2));

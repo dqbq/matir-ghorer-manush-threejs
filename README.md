@@ -33,3 +33,14 @@ Serve over HTTP (GitHub Pages or any static server); opening via `file://` also 
 - Rahim's Scene 01 entrance now begins at the same timeline point that makes him visible; his walk cycle is synchronized with the full path instead of appearing to stand and then glide.
 - Rahim's longer Scene 02 road approach now keeps a continuous gait for the full journey and eases into a stop at the gate.
 - Both scenes open with a short, readable Bengali story hook before the film title card. The hook copy is scene-specific and disappears before dialogue subtitles begin.
+
+
+## Cinematic / animation quality pass (2026-12-29)
+
+- Scene 03 family walk and exit cycles now remain active for the full path duration, with eased starts/stops and distance-driven gait.
+- Kader's move across the courtyard now includes footwork and body bob instead of translating as a static pose.
+- Scene 03 camera is a time-aware Hermite move between motivated compositions (arrival, feast reveal, dialogue reactions, departure), avoiding stop-start easing at every key.
+- Feast tables now have layered cloth, woven trim, fuller place settings, rice grains, curry, garnish, serving bowls, spoons and water tumblers.
+- Scene 03 now receives the same geometry/material polish and cartoon-outline pass as Scenes 01 and 02.
+- String-light bulbs now contribute warm local illumination; Scene 03 dialogue uses Bengali phoneme-timed fallback mouth shapes where per-line amplitude data is not present.
+- Scene 02's departure gait now remains active across the full exit path.

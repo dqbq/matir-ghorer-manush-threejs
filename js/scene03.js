@@ -68,40 +68,100 @@ var Scene03 = (function () {
   /* ---- feast table: long table, benches, plates, food bowls ---- */
   function FeastTable(len) {
     var g = new THREE.Group();
-    var cloth = box(len, 0.07, 1.05, 0xf4ead2, 0, 0.78, 0, 0.95); g.add(cloth);
-    g.add(box(len, 0.34, 0.98, 0xd94f4f, 0, 0.58, 0, 0.95)); // red cloth skirt
+    var wood = new THREE.MeshStandardMaterial({ color: 0x70482b, roughness: 0.82 });
+    var cloth = new THREE.MeshStandardMaterial({ color: 0xe9dfc8, roughness: 0.96 });
+    var redCloth = new THREE.MeshStandardMaterial({ color: 0x8f3432, roughness: 0.98 });
+    var goldTrim = new THREE.MeshStandardMaterial({ color: 0xd4a45c, roughness: 0.72 });
+    var ceramic = new THREE.MeshStandardMaterial({ color: 0xf7f1e4, roughness: 0.32 });
+    var steel = new THREE.MeshStandardMaterial({ color: 0x9ba5a9, roughness: 0.28, metalness: 0.72 });
+    var riceMat = new THREE.MeshStandardMaterial({ color: 0xfff7df, roughness: 0.98 });
+    var curryCols = [0xc96a1e, 0x9c3d1a, 0x718b2c, 0xb5533c];
+
+    // Solid wooden table beneath a layered cotton tablecloth.
+    g.add(box(len, 0.10, 1.12, 0x765033, 0, 0.72, 0));
+    g.add(box(len + 0.12, 0.065, 1.18, 0xf1e7d2, 0, 0.80, 0, 0.98));
+    g.add(box(len + 0.08, 0.025, 1.20, 0x9b3938, 0, 0.755, 0, 0.98));
+    // Hanging cloth panels and woven gold edging give the table a finished silhouette.
+    [-1, 1].forEach(function (side) {
+      var panel = box(len + 0.08, 0.34, 0.035, 0x9d3c3a, 0, 0.56, side * 0.585, 0.98);
+      g.add(panel);
+      g.add(box(len + 0.08, 0.035, 0.045, 0xd8b16f, 0, 0.39, side * 0.60, 0.8));
+      for (var motif = 0; motif < Math.floor(len * 3); motif++) {
+        var dot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), goldTrim);
+        dot.position.set(-len / 2 + 0.18 + motif * 0.32, 0.56, side * 0.61);
+        g.add(dot);
+      }
+    });
     [-len / 2 + 0.25, len / 2 - 0.25].forEach(function (x) {
-      [-0.42, 0.42].forEach(function (z) { g.add(box(0.09, 0.78, 0.09, 0x6b4a2f, x, 0.39, z)); });
-    });
-    [-0.85, 0.85].forEach(function (z) { // benches
-      g.add(box(len - 0.2, 0.07, 0.34, 0x8a6238, 0, 0.46, z));
-      [-len / 2 + 0.4, len / 2 - 0.4].forEach(function (x) {
-        g.add(box(0.08, 0.46, 0.3, 0x6b4a2f, x, 0.23, z));
+      [-0.43, 0.43].forEach(function (z) {
+        var leg = box(0.105, 0.72, 0.105, 0x62432d, x, 0.36, z);
+        g.add(leg);
+        g.add(box(0.14, 0.06, 0.14, 0x8d633d, x, 0.08, z));
       });
     });
-    var plateMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
-    var riceMat = new THREE.MeshStandardMaterial({ color: 0xfdf6e0, roughness: 1 });
-    var curryCols = [0xc96a1e, 0x9c3d1a, 0x7a9a2e, 0xb5533c];
+    // A low centre stretcher prevents the long table from looking unsupported.
+    g.add(box(len - 0.5, 0.07, 0.07, 0x5d402b, 0, 0.27, 0));
+
+    function dish(x, z, variant) {
+      var plate = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.145, 0.035, 28), ceramic);
+      plate.position.set(x, 0.855, z); plate.castShadow = true; g.add(plate);
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(0.151, 0.009, 7, 28), goldTrim);
+      rim.rotation.x = Math.PI / 2; rim.position.set(x, 0.876, z); g.add(rim);
+      // Rice mound with individual grains so it reads as food rather than a white sphere.
+      var rice = new THREE.Mesh(new THREE.SphereGeometry(0.112, 16, 12), riceMat);
+      rice.scale.set(1.0, 0.43, 0.78); rice.position.set(x - 0.025, 0.885, z); g.add(rice);
+      for (var grain = 0; grain < 7; grain++) {
+        var a = grain * 2.399;
+        var r = 0.025 + (grain % 3) * 0.018;
+        var piece = new THREE.Mesh(new THREE.SphereGeometry(0.018, 7, 5), riceMat);
+        piece.scale.set(1.35, 0.55, 0.72);
+        piece.position.set(x - 0.025 + Math.cos(a) * r, 0.895 + (grain % 2) * 0.006, z + Math.sin(a) * r);
+        piece.rotation.y = a; g.add(piece);
+      }
+      var curryMat = new THREE.MeshStandardMaterial({ color: curryCols[variant % curryCols.length], roughness: 0.72 });
+      var curryBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.047, 0.028, 18), ceramic);
+      curryBowl.position.set(x + 0.075, 0.884, z + 0.045); g.add(curryBowl);
+      var curry = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 9), curryMat);
+      curry.scale.y = 0.48; curry.position.set(x + 0.075, 0.901, z + 0.045); g.add(curry);
+      // Small green garnish makes each plate read as a prepared serving.
+      var garnish = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6),
+        new THREE.MeshStandardMaterial({ color: 0x64843a, roughness: 0.9 }));
+      garnish.position.set(x + 0.105, 0.923, z + 0.025); g.add(garnish);
+    }
     for (var i = 0; i < 6; i++) {
-      var x = -len / 2 + 0.55 + i * (len - 1.1) / 5;
-      [-0.30, 0.30].forEach(function (z, zi) {
-        var plate = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, 0.035, 20), plateMat);
-        plate.position.set(x, 0.835, z); plate.castShadow = true; g.add(plate);
-        var rice = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 10), riceMat);
-        rice.scale.y = 0.45; rice.position.set(x, 0.865, z); g.add(rice);
-        var curry = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8),
-          new THREE.MeshStandardMaterial({ color: curryCols[(i + zi) % 4], roughness: 0.6 }));
-        curry.scale.y = 0.5; curry.position.set(x + 0.07, 0.88, z + (zi ? -0.05 : 0.05)); g.add(curry);
-      });
-      if (i % 2 === 0) { // shared serving bowl down the middle
-        var bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.12, 0.13, 18),
-          new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.3, metalness: 0.7 }));
-        bowl.position.set(x + 0.3, 0.88, 0); bowl.castShadow = true; g.add(bowl);
-        var food = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10),
-          new THREE.MeshStandardMaterial({ color: curryCols[i % 4], roughness: 0.55 }));
-        food.scale.y = 0.4; food.position.set(x + 0.3, 0.95, 0); g.add(food);
+      var x = -len / 2 + 0.48 + i * (len - 0.96) / 5;
+      [-0.31, 0.31].forEach(function (z, zi) { dish(x, z, i + zi); });
+      if (i % 2 === 0) {
+        // Shared serving bowls: curry, vegetables and dal.
+        var bx = x + 0.18;
+        var bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.13, 0.13, 24),
+          new THREE.MeshStandardMaterial({ color: 0xb9c0c3, roughness: 0.28, metalness: 0.68 }));
+        bowl.position.set(bx, 0.89, 0); bowl.castShadow = true; g.add(bowl);
+        var food = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 11),
+          new THREE.MeshStandardMaterial({ color: curryCols[i % 4], roughness: 0.65 }));
+        food.scale.y = 0.34; food.position.set(bx, 0.955, 0); g.add(food);
+        var spoon = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.28, 8), steel);
+        spoon.rotation.z = Math.PI / 2.7; spoon.position.set(bx + 0.12, 1.005, 0.02); g.add(spoon);
       }
     }
+    // Water tumblers and a few folded napkins complete the place settings.
+    for (var glass = 0; glass < 4; glass++) {
+      var gx = -len / 2 + 0.65 + glass * (len - 1.3) / 3;
+      var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.043, 0.16, 16, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xbdd9df, transparent: true, opacity: 0.48,
+          roughness: 0.12, metalness: 0.12, side: THREE.DoubleSide }));
+      cup.position.set(gx, 0.94, 0.48); g.add(cup);
+      var water = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.075, 14),
+        new THREE.MeshStandardMaterial({ color: 0x9fc9d1, transparent: true, opacity: 0.45 }));
+      water.position.set(gx, 0.91, 0.48); g.add(water);
+    }
+    [-0.49, 0.49].forEach(function (z) {
+      var bench = box(len - 0.2, 0.075, 0.34, 0x8a6238, 0, 0.46, z);
+      g.add(bench);
+      [-len / 2 + 0.4, 0, len / 2 - 0.4].forEach(function (x) {
+        g.add(box(0.075, 0.43, 0.28, 0x65452e, x, 0.215, z));
+      });
+    });
     return { group: g };
   }
 
@@ -128,6 +188,11 @@ var Scene03 = (function () {
       var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), bulbMats[j % 4]);
       bulb.position.copy(p); bulb.position.y -= 0.09;
       g.add(bulb);
+      if (j % 4 === 1) {
+        var glow = new THREE.PointLight(bulbMats[j % 4].color, 0.42, 4.2, 2);
+        glow.position.copy(bulb.position); glow.position.y -= 0.08;
+        g.add(glow);
+      }
     }
     return { group: g };
   }
@@ -234,31 +299,60 @@ var Scene03 = (function () {
   fam.forEach(function (f) { f.out = new THREE.CatmullRomCurve3(
     f.curve.points.slice().reverse()); });
 
+  // Shot grammar: establish the arrival, reveal the feast, isolate each
+  // reaction, then retreat with the family. Keyframes are authored in world
+  // space; a time-aware Hermite spline preserves velocity through every key.
   var CAM_KEYS = [
-    { t: 0,  p: [8.6, 3.2, 9.6],   l: [3.6, 1.2, 2.0] },    // road, family coming
-    { t: 10, p: [6.4, 2.7, 4.6],   l: [2.6, 1.15, -1.6] },  // through the gate
-    { t: 16, p: [5.6, 2.6, 0.6],   l: [1.2, 1.15, -3.6] },  // uthan feast revealed
-    { t: 20, p: [4.6, 2.4, -1.6],  l: [0.6, 1.15, -3.8] },  // Kader greeting
-    { t: 27, p: [5.4, 2.5, -2.6],  l: [2.2, 1.1, -4.8] },   // guests / Rafik
-    { t: 38, p: [2.6, 2.4, -1.9],  l: [-1.5, 1.05, -3.4] },  // family aside, unnoticed
-    { t: 46, p: [0.35, 1.8, -1.35], l: [-1.55, 0.9, -3.0] },// Mitu asks
-    { t: 54, p: [1.8, 2.1, -1.9],  l: [-1.1, 1.0, -3.8] }, // woman dismisses
-    { t: 62, p: [0.2, 1.9, -1.2],  l: [-1.6, 1.05, -3.2] },  // Rahim's line
-    { t: 70, p: [4.6, 2.6, 2.6],   l: [2.4, 1.05, -0.8] },   // family out the gate
-    { t: 80, p: [7.4, 3.4, 8.8],   l: [4.6, 1.1, 2.6] }     // road silhouette, fade
+    { t: 0,    p: [8.8, 3.55, 10.2],  l: [4.2, 1.25, 2.7] },
+    { t: 9.5,  p: [6.1, 2.85, 4.0],   l: [2.8, 1.20, -1.2] },
+    { t: 16,   p: [4.9, 2.75, 0.1],   l: [1.2, 1.20, -4.5] },
+    { t: 20,   p: [3.65, 2.35, -1.15],l: [0.45, 1.18, -4.1] },
+    { t: 27,   p: [4.75, 2.55, -2.2], l: [2.35, 1.18, -4.8] },
+    { t: 38,   p: [2.05, 2.25, -1.45],l: [-1.35, 1.05, -3.45] },
+    { t: 44.5, p: [0.15, 1.88, -1.15],l: [-1.45, 1.02, -3.05] },
+    { t: 49,   p: [-0.35, 1.72, -1.05],l: [-1.48, 1.03, -3.10] },
+    { t: 54,   p: [1.25, 2.05, -1.55], l: [-0.75, 1.04, -3.85] },
+    { t: 58,   p: [0.35, 1.82, -1.20], l: [-1.25, 1.02, -3.35] },
+    { t: 62,   p: [-0.20, 1.75, -1.05],l: [-1.45, 1.03, -3.10] },
+    { t: 67,   p: [1.0, 2.20, 0.2],    l: [-0.55, 1.12, -2.2] },
+    { t: 73,   p: [4.1, 3.0, 4.5],     l: [2.8, 1.18, 1.0] },
+    { t: 80,   p: [8.0, 3.55, 9.2],    l: [4.5, 1.18, 3.1] }
   ];
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+  function sampleCamera(keys, t, field, out) {
+    var i = 0;
+    while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+    var k0 = keys[i], k1 = keys[i + 1];
+    var prev = keys[Math.max(0, i - 1)], next = keys[Math.min(keys.length - 1, i + 2)];
+    var dt = Math.max(0.0001, k1.t - k0.t);
+    var u = clamp((t - k0.t) / dt, 0, 1);
+    function tangent(left, right, ta, tb, axis) {
+      var span = Math.max(0.0001, tb - ta);
+      return (right[field][axis] - left[field][axis]) / span;
+    }
+    for (var axis = 0; axis < 3; axis++) {
+      var m0 = i === 0
+        ? tangent(k0, k1, k0.t, k1.t, axis)
+        : tangent(prev, k1, prev.t, k1.t, axis);
+      var m1 = i + 1 === keys.length - 1
+        ? tangent(k0, k1, k0.t, k1.t, axis)
+        : tangent(k0, next, k0.t, next.t, axis);
+      var p0 = k0[field][axis], p1 = k1[field][axis];
+      var u2 = u * u, u3 = u2 * u;
+      var value = (2*u3 - 3*u2 + 1) * p0 + (u3 - 2*u2 + u) * dt * m0
+        + (-2*u3 + 3*u2) * p1 + (u3 - u2) * dt * m1;
+      out.setComponent(axis, value);
+    }
+    return out;
+  }
   function updateCamera(t, amb) {
-    var i = 1;
-    while (i < CAM_KEYS.length - 1 && t > CAM_KEYS[i].t) i++;
-    var a = CAM_KEYS[i - 1], b = CAM_KEYS[i];
-    var u = easeIO(clamp((t - a.t) / (b.t - a.t), 0, 1));
-    camPos.set(lerp(a.p[0], b.p[0], u), lerp(a.p[1], b.p[1], u), lerp(a.p[2], b.p[2], u));
-    camLook.set(lerp(a.l[0], b.l[0], u), lerp(a.l[1], b.l[1], u), lerp(a.l[2], b.l[2], u));
+    sampleCamera(CAM_KEYS, t, "p", camPos);
+    sampleCamera(CAM_KEYS, t, "l", camLook);
     if (!reduced) {
-      camPos.x += Math.sin(amb * 0.45) * 0.035;
-      camPos.y += Math.sin(amb * 0.62 + 1.3) * 0.025;
+      // Restrained operator drift, small enough not to undermine the framing.
+      camPos.x += Math.sin(t * 0.43) * 0.012;
+      camPos.y += Math.sin(t * 0.57 + 1.3) * 0.009;
     }
     camera.position.copy(camPos);
     camera.lookAt(camLook);
@@ -291,7 +385,7 @@ var Scene03 = (function () {
       if (t < 66) {
         var inU = seg(t, 2, 16);
         var pos = f.curve.getPointAt(inU);
-        var walkAmt = seg(t, 2, 2.5) * (1 - seg(t, 15.2, 16));
+        var walkAmt = seg(t, 2, 3.0) * (1 - seg(t, 14.7, 16));
         if (walkAmt > 0.01) bob = Pose.walk(c, Pose.gait(c, f.curve.getLength() * inU), walkAmt);
         c.group.position.set(pos.x, bob, pos.z);
         c.group.rotation.y = Utils.blendAngle(Utils.curveYaw(f.curve, inU), f.face, seg(t, 14.5, 16.5));
@@ -308,7 +402,7 @@ var Scene03 = (function () {
       } else {
         var outU = seg(t, 66, 78);
         var opos = f.out.getPointAt(outU);
-        var ow = seg(t, 66, 66.6);
+        var ow = seg(t, 66, 66.7) * (1 - seg(t, 77.2, 78));
         if (ow > 0.01) bob = Pose.walk(c, Pose.gait(c, f.out.getLength() * outU), ow);
         c.group.position.set(opos.x, bob, opos.z);
         c.group.rotation.y = Utils.blendAngle(f.face, Utils.curveYaw(f.out, outU), seg(t, 65.8, 67));
@@ -330,15 +424,22 @@ var Scene03 = (function () {
     /* Kader: brief greeting, then back to his guests — pride, not villainy */
     Pose.idle(kader, amb, 1.2);
     var greet = seg(t, 18.5, 20) * (1 - seg(t, 23.5, 25));
-    kader.group.position.set(lerp(2.9, 0.4, greet) + seg(t, 25, 38) * 2.2, 0,
-                             lerp(-4.9, -3.6, greet) - seg(t, 25, 38) * 1.1);
-    kader.group.rotation.y = track(t, [[0, 2.6], [18, 2.6], [20, -1.9], [23, -1.9], [27, 0.9], [80, 0.9]]);
+    var kaderShift = seg(t, 25, 38);
+    var kaderTravel = Math.hypot(2.2, 1.1) * kaderShift;
+    var kaderWalk = seg(t, 25, 26.0) * (1 - seg(t, 37.0, 38));
+    var kaderBob = kaderWalk > 0.01
+      ? Pose.walk(kader, Pose.gait(kader, kaderTravel), kaderWalk) : 0;
+    kader.group.position.set(lerp(2.9, 0.4, greet) + kaderShift * 2.2, kaderBob,
+                             lerp(-4.9, -3.6, greet) - kaderShift * 1.1);
+    kader.group.rotation.y = track(t, [[0, 2.6], [18, 2.6], [20, -1.9], [23, -1.9],
+                                      [25, 0.9], [26.5, 2.03], [37, 2.03], [38, 0.9], [80, 0.9]]);
     Pose.breathe(kader, amb, 1, 0.94, 1.3);
     kader.torso.rotation.x = -0.03;
-    kader.torso.rotation.z = Math.sin(amb * 0.8 + 1) * 0.012;
+    kader.torso.rotation.z = Math.sin(amb * 0.8 + 1) * 0.012
+      + Math.sin(Pose.gait(kader, kaderTravel)) * 0.035 * kaderWalk;
     if (speakerNow === "kader") Pose.gesture(kader, amb);
     else if (greet > 0.4) Pose.raiseArm(kader, "R", greet, amb, false);
-    else {
+    else if (kaderWalk <= 0.01) {
       kader.armL.sh.rotation.set(0.34, 0, -0.30); kader.armL.el.rotation.x = -0.35;
       kader.armR.sh.rotation.set(0.34, 0, 0.30); kader.armR.el.rotation.x = -0.35;
     }

@@ -23,8 +23,20 @@
   // loudness of the recorded clip opens the jaw; the text picks the lip shape
   Pose.viseme = function (c, sub, t) {
     var k1 = Scene01.SUBS.indexOf(sub);
-    var env = (k1 >= 0 ? LIPDATA[k1] : LIPDATA2[Scene02.SUBS.indexOf(sub)]) || "";
+    var k2 = Scene02.SUBS.indexOf(sub);
+    var env = (k1 >= 0 ? LIPDATA[k1] : (k2 >= 0 ? LIPDATA2[k2] : "")) || "";
     var f = Math.floor((t - sub.a + 0.03) * 30), level = (+env[f] || 0) / 9;
+    // Scene 03 has its own recorded full mix but no per-line amplitude map.
+    // Use deterministic Bengali phoneme timing instead of forcing a closed mouth.
+    if (!env) {
+      var chars = Array.from(sub.text).filter(function (ch) { return !/\s|[,।?.!]/.test(ch); });
+      var at = clamp((t - sub.a) / Math.max(0.01, sub.b - sub.a), 0, 0.999);
+      var ch = chars[Math.floor(at * chars.length)] || "অ";
+      var open = /[আা]/.test(ch) ? 0.92 : /[ইিঈীএেঐৈ]/.test(ch) ? 0.48
+        : /[উুঊূওোঔৌ]/.test(ch) ? 0.60 : /[মপবফভ]/.test(ch) ? 0.10 : 0.56;
+      c.rig.to = [open, /[উুঊূওোঔৌ]/.test(ch) ? 0.66 : 1.0];
+      return;
+    }
     if (level < 0.08) { c.rig.to = [0, 1]; return; }
     var data = cache[sub.text] || (cache[sub.text] = syllables(sub.text));
     var spoken = data.list.filter(function (s) { return !s.pause; });
