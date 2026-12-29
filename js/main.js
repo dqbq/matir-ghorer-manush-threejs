@@ -20,7 +20,7 @@ function resize() {
   var w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
   renderer.setSize(w, h);
-  [Scene01.camera, Scene02.camera, Scene03.camera, Scene04.camera, Scene05.camera, LibraryScene.camera].forEach(function (cam) {
+  [Scene01.camera, Scene02.camera, Scene03.camera, Scene04.camera, Scene05.camera, Scene06.camera, Scene07.camera, Scene08.camera, Scene09.camera, Scene10.camera, LibraryScene.camera].forEach(function (cam) {
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
   });
@@ -50,6 +50,11 @@ var tabScene2 = document.getElementById("tabScene2");
 var tabScene3 = document.getElementById("tabScene3");
 var tabScene4 = document.getElementById("tabScene4");
 var tabScene5 = document.getElementById("tabScene5");
+var tabScene6 = document.getElementById("tabScene6");
+var tabScene7 = document.getElementById("tabScene7");
+var tabScene8 = document.getElementById("tabScene8");
+var tabScene9 = document.getElementById("tabScene9");
+var tabScene10 = document.getElementById("tabScene10");
 var tabLibrary = document.getElementById("tabLibrary");
 var titleScene = document.getElementById("titleScene");
 var captionUnder = document.getElementById("captionUnder");
@@ -63,7 +68,17 @@ var SCENES = {
   scene4: { mod: Scene04, label: "দৃশ্য ৪", title: "দৃশ্য ৪ — অপমান",
             cap: "অপমান · প্রায় ১ মিনিট ১৫ সেকেন্ড", voice: "audio/scene04-full.mp3" },
   scene5: { mod: Scene05, label: "দৃশ্য ৫", title: "দৃশ্য ৫ — বৃষ্টির রাত",
-            cap: "বৃষ্টির রাত · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene05-full.mp3" }
+            cap: "বৃষ্টির রাত · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene05-full.mp3" },
+  scene6: { mod: Scene06, label: "দৃশ্য ৬", title: "দৃশ্য ৬ — পাশে মানুষ",
+            cap: "পাশে মানুষ · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene06-full.mp3" },
+  scene7: { mod: Scene07, label: "দৃশ্য ৭", title: "দৃশ্য ৭ — কাদেরের কাছে সাহায্য",
+            cap: "কাদেরের কাছে সাহায্য · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene07-full.mp3" },
+  scene8: { mod: Scene08, label: "দৃশ্য ৮", title: "দৃশ্য ৮ — ছেলের সিদ্ধান্ত",
+            cap: "ছেলের সিদ্ধান্ত · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene08-full.mp3" },
+  scene9: { mod: Scene09, label: "দৃশ্য ৯", title: "দৃশ্য ৯ — সময় বদলায়",
+            cap: "সময় বদলায় · প্রায় ১ মিনিট ৪০ সেকেন্ড", voice: "audio/scene09-full.mp3" },
+  scene10: { mod: Scene10, label: "দৃশ্য ১০", title: "দৃশ্য ১০ — আসল আত্মীয় কে?",
+            cap: "আসল আত্মীয় কে? · প্রায় ১ মিনিট ৩৫ সেকেন্ড", voice: "audio/scene10-full.mp3" }
 };
 var DURATION = Scene01.DURATION, SUBS = Scene01.SUBS;
 var BN = "০১২৩৪৫৬৭৮৯";
@@ -89,6 +104,16 @@ function refreshUI() {
     ? "গরিব হওয়া অপরাধ নয়।"
     : mode === "scene5"
     ? "আটশো টাকা, হাতে মাত্র একশো বিশ।"
+    : mode === "scene6"
+    ? "মানুষ আগে, টাকা পরে।"
+    : mode === "scene7"
+    ? "বড় বাড়ি, ছোট মন।"
+    : mode === "scene8"
+    ? "বাবা থাকতে স্বপ্ন থামবে না।"
+    : mode === "scene9"
+    ? "সময় বদলায়, মানুষ বদলায় না।"
+    : mode === "scene10"
+    ? "আসল আত্মীয় কে?"
     : "আজ মিতুর আবদার—একটা ডিম।";
   hookLine.textContent = hookText;
   var hookVisible = started && !ended && tNow >= 0.15 && tNow < 4.2;
@@ -148,6 +173,11 @@ function setMode(next) {
   tabScene3.setAttribute("aria-selected", mode === "scene3" ? "true" : "false");
   tabScene4.setAttribute("aria-selected", mode === "scene4" ? "true" : "false");
   tabScene5.setAttribute("aria-selected", mode === "scene5" ? "true" : "false");
+  tabScene6.setAttribute("aria-selected", mode === "scene6" ? "true" : "false");
+  tabScene7.setAttribute("aria-selected", mode === "scene7" ? "true" : "false");
+  tabScene8.setAttribute("aria-selected", mode === "scene8" ? "true" : "false");
+  tabScene9.setAttribute("aria-selected", mode === "scene9" ? "true" : "false");
+  tabScene10.setAttribute("aria-selected", mode === "scene10" ? "true" : "false");
   tabLibrary.setAttribute("aria-selected", mode === "library" ? "true" : "false");
   if (mode === "library") {
     wasPlaying = playing;
@@ -176,6 +206,11 @@ tabScene2.addEventListener("click", function () { setMode("scene2"); });
 tabScene3.addEventListener("click", function () { setMode("scene3"); });
 tabScene4.addEventListener("click", function () { setMode("scene4"); });
 tabScene5.addEventListener("click", function () { setMode("scene5"); });
+tabScene6.addEventListener("click", function () { setMode("scene6"); });
+tabScene7.addEventListener("click", function () { setMode("scene7"); });
+tabScene8.addEventListener("click", function () { setMode("scene8"); });
+tabScene9.addEventListener("click", function () { setMode("scene9"); });
+tabScene10.addEventListener("click", function () { setMode("scene10"); });
 tabLibrary.addEventListener("click", function () { setMode("library"); });
 /* Deep link: ?scene=2 (or #scene2) opens Scene 2 directly, no tab click
    needed — also the shareable link for episode 2. Tab clicks keep the
@@ -185,10 +220,15 @@ if (deepScene === "2" || location.hash === "#scene2") setMode("scene2");
 else if (deepScene === "3" || location.hash === "#scene3") setMode("scene3");
 else if (deepScene === "4" || location.hash === "#scene4") setMode("scene4");
 else if (deepScene === "5" || location.hash === "#scene5") setMode("scene5");
+else if (deepScene === "6" || location.hash === "#scene6") setMode("scene6");
+else if (deepScene === "7" || location.hash === "#scene7") setMode("scene7");
+else if (deepScene === "8" || location.hash === "#scene8") setMode("scene8");
+else if (deepScene === "9" || location.hash === "#scene9") setMode("scene9");
+else if (deepScene === "10" || location.hash === "#scene10") setMode("scene10");
 else if (deepScene === "library" || location.hash === "#library") setMode("library");
-[tabScene, tabScene2, tabScene3, tabScene4, tabScene5, tabLibrary].forEach(function (tab) {
+[tabScene, tabScene2, tabScene3, tabScene4, tabScene5, tabScene6, tabScene7, tabScene8, tabScene9, tabScene10, tabLibrary].forEach(function (tab) {
   tab.addEventListener("click", function () {
-    var q = mode === "scene2" ? "?scene=2" : mode === "scene3" ? "?scene=3" : mode === "scene4" ? "?scene=4" : mode === "scene5" ? "?scene=5" : mode === "library" ? "?scene=library" : "";
+    var q = mode === "scene2" ? "?scene=2" : mode === "scene3" ? "?scene=3" : mode === "scene4" ? "?scene=4" : mode === "scene5" ? "?scene=5" : mode === "scene6" ? "?scene=6" : mode === "scene7" ? "?scene=7" : mode === "scene8" ? "?scene=8" : mode === "scene9" ? "?scene=9" : mode === "scene10" ? "?scene=10" : mode === "library" ? "?scene=library" : "";
     history.replaceState(null, "", location.pathname + q);
   });
 });
@@ -229,6 +269,11 @@ Scene02.update(0, 0);
 Scene03.update(0, 0);
 Scene04.update(0, 0);
 Scene05.update(0, 0);
+Scene06.update(0, 0);
+Scene07.update(0, 0);
+Scene08.update(0, 0);
+Scene09.update(0, 0);
+Scene10.update(0, 0);
 LibraryScene.update(0);
 refreshUI();
 var lastTs = performance.now();
