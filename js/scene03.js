@@ -224,11 +224,11 @@ var Scene03 = (function () {
   add(Props.Motorcycle({ color: 0xb02a30, scale: 1.05 }), 5.6, 0, -2.4, -0.7);
   add(FeastTable(4.6), 1.6, 0, -4.6);
   add(FeastTable(3.6), 1.4, 0, -6.3);
-  add(StringLights([-1.2, 3.4, -2.2], [5.2, 3.6, -5.6], 0.55, 13));
+  add(StringLights([-3.3, 3.4, -1.9], [5.2, 3.6, -5.6], 0.55, 13));
   add(StringLights([5.2, 3.6, -5.6], [-0.6, 3.5, -6.8], 0.5, 11));
-  add(StringLights([-1.2, 3.4, -2.2], [-0.6, 3.5, -6.8], 0.45, 9));
+  add(StringLights([-3.3, 3.4, -1.9], [-0.6, 3.5, -6.8], 0.45, 9));
   // bamboo poles holding the lights
-  [[-1.2, -2.2], [5.2, -5.6], [-0.6, -6.8]].forEach(function (p) {
+  [[-3.3, -1.9], [5.2, -5.6], [-0.6, -6.8]].forEach(function (p) {
     var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 3.5, 8),
       new THREE.MeshStandardMaterial({ color: 0x9a7d4a, roughness: 0.9 }));
     pole.position.set(p[0], 1.75, p[1]); pole.castShadow = true;
@@ -245,7 +245,7 @@ var Scene03 = (function () {
   add(Props.MangoTree({ scale: 1.15 }), 6.8, 0, -6.4);
   add(Props.MangoTree({ scale: 0.95 }), -3.6, 0, -9.8);
   add(Props.FarScenery());
-  [[-1.6, -3.2, 0.7], [-2.1, -3.0, 0.5], [4.9, -3.6, 0.55]].forEach(function (p) {
+  [[-3.8, -4.6, 0.7], [-4.1, -4.1, 0.5], [4.9, -3.6, 0.55]].forEach(function (p) {
     add(Props.ClayPot({ scale: p[2] }), p[0], 0, p[1]);
   });
   add(Props.Birds());
@@ -383,13 +383,14 @@ var Scene03 = (function () {
       Pose.idle(c, amb, f.ph);
       var bob = 0;
       if (t < 66) {
-        var inU = seg(t, 2, 16);
+        var inU = track(t, [[0, 0], [2, 0], [8.6, 0.54], [10, 0.6], [16.2, 0.6], [19.6, 1]]);
+        var stop = seg(t, 9.2, 10) * (1 - seg(t, 16.2, 16.8)); // they pause outside the gate to talk
         var pos = f.curve.getPointAt(inU);
-        var walkAmt = seg(t, 2, 3.0) * (1 - seg(t, 14.7, 16));
+        var walkAmt = seg(t, 2, 3.0) * (1 - stop) * (1 - seg(t, 18.8, 19.6));
         if (walkAmt > 0.01) bob = Pose.walk(c, Pose.gait(c, f.curve.getLength() * inU), walkAmt);
         c.group.position.set(pos.x, bob, pos.z);
-        c.group.rotation.y = Utils.blendAngle(Utils.curveYaw(f.curve, inU), f.face, seg(t, 14.5, 16.5));
-        if (walkAmt <= 0.01 && t >= 16) {
+        c.group.rotation.y = Utils.blendAngle(Utils.blendAngle(Utils.curveYaw(f.curve, inU), 3.0, stop), f.face, seg(t, 18.6, 20));
+        if (walkAmt <= 0.01 && t >= 19.6) {
           var sink = seg(t, 38, 54) * 0.6 + seg(t, 54, 62) * 0.4; // waiting, then dismissed
           Pose.moodSad(c, sink * (c === mitu ? 0.55 : 0.7));
           if (c === rahim) Pose.handsFront(c);
@@ -417,26 +418,48 @@ var Scene03 = (function () {
       Pose.talk(c, (c === mitu && speakerNow === "mitu") || (c === rahim && speakerNow === "rahim") ||
                    (c === amena && speakerNow === "amena"), amb, f.ph);
     });
+    /* acting beats */
+    var talkTurn = seg(t, 10, 10.6) * (1 - seg(t, 15.8, 16.4));
+    if (t >= 9.8) { // absolute values: idle() does not reset head yaw
+      mitu.head.rotation.y = 0.4 * talkTurn;
+      rahim.head.rotation.y = -0.35 * talkTurn * seg(t, 13.2, 13.8);
+    }
+    var ahead = seg(t, 8.6, 10) * (1 - seg(t, 16.2, 17.6)); // she runs a step ahead to see the feast
+    mitu.group.position.x += 0.45 * ahead;
+    mitu.group.position.z -= 0.55 * ahead;
+    var hop = Math.abs(Math.sin(amb * 5.5)) * 0.07 * seg(t, 3, 4) * (1 - seg(t, 13, 14.5));
+    mitu.group.position.y += hop; // skips with excitement on the way in
+    var hello = seg(t, 20.6, 21.4) * (1 - seg(t, 23.2, 24));
+    if (hello > 0.01) Pose.raiseArm(rahim, "R", hello * 0.55, amb, false);
+    var comfort = seg(t, 48.4, 49.4) * (1 - seg(t, 53, 54));
+    if (comfort > 0.01) { amena.armR.sh.rotation.x = -0.75 * comfort; amena.armR.el.rotation.x = -0.45 * comfort; }
+    var kneel = seg(t, 59.5, 61.5) * (1 - seg(t, 65, 66.2)); // Rahim comes down to his daughter
+    if (kneel > 0.01) {
+      rahim.group.position.y -= 0.34 * kneel * rahim.group.scale.y;
+      Pose.legIK(rahim.legL, -0.885 + 0.34 * kneel, 0.2 * kneel);
+      Pose.legIK(rahim.legR, -0.885 + 0.34 * kneel, -0.2 * kneel);
+      rahim.group.rotation.y = Utils.blendAngle(rahim.group.rotation.y, 0.6, kneel);
+      rahim.torso.rotation.x = 0.14 * kneel;
+      rahim.armL.sh.rotation.x = -0.8 * kneel; rahim.armL.el.rotation.x = -0.5 * kneel;
+    }
     Pose.face(mitu, amb, 6.1, 0.5, -0.1, t < 38 ? 0.85 : (t < 54 ? -0.3 : -0.8));
     Pose.face(amena, amb, 5.2, 0.4, -0.15, t < 38 ? 0.35 : -0.55);
     Pose.face(rahim, amb, 4.0, 0.45, -0.1, t < 38 ? 0.25 : (t < 62 ? -0.5 : -0.35));
 
     /* Kader: brief greeting, then back to his guests — pride, not villainy */
     Pose.idle(kader, amb, 1.2);
-    var greet = seg(t, 18.5, 20) * (1 - seg(t, 23.5, 25));
-    var kaderShift = seg(t, 25, 38);
-    var kaderTravel = Math.hypot(2.2, 1.1) * kaderShift;
-    var kaderWalk = seg(t, 25, 26.0) * (1 - seg(t, 37.0, 38));
-    var kaderBob = kaderWalk > 0.01
-      ? Pose.walk(kader, Pose.gait(kader, kaderTravel), kaderWalk) : 0;
-    kader.group.position.set(lerp(2.9, 0.4, greet) + kaderShift * 2.2, kaderBob,
-                             lerp(-4.9, -3.6, greet) - kaderShift * 1.1);
-    kader.group.rotation.y = track(t, [[0, 2.6], [18, 2.6], [20, -1.9], [23, -1.9],
-                                      [25, 0.9], [26.5, 2.03], [37, 2.03], [38, 0.9], [80, 0.9]]);
+    // walks over to greet them, then back to his guests (feet tied to distance, never through a table)
+    var greet = seg(t, 19.6, 20.4) * (1 - seg(t, 23.5, 25));
+    var kaderTravel = track(t, [[0, 0], [17, 0], [20, 4.4], [25, 4.4], [29, 7.4], [80, 7.4]]);
+    var kaderWalk = seg(t, 17, 17.6) * (1 - seg(t, 19.4, 20)) + seg(t, 25, 25.6) * (1 - seg(t, 28.4, 29));
+    var kaderBob = kaderWalk > 0.01 ? Pose.walk(kader, Pose.gait(kader, kaderTravel), kaderWalk) : 0;
+    kader.group.position.set(track(t, [[0, 4.6], [17, 4.6], [20, 0.25], [25, 0.25], [29, 3.2], [80, 3.2]]), kaderBob,
+                             track(t, [[0, -2.4], [17, -2.4], [20, -2.9], [25, -2.9], [29, -2.6], [80, -2.6]]));
+    kader.group.rotation.y = track(t, [[0, -1.7], [24.6, -1.7], [25.6, 1.7], [28.4, 1.7], [29.6, 0.5], [80, 0.5]]);
     Pose.breathe(kader, amb, 1, 0.94, 1.3);
     kader.torso.rotation.x = -0.03;
     kader.torso.rotation.z = Math.sin(amb * 0.8 + 1) * 0.012
-      + Math.sin(Pose.gait(kader, kaderTravel)) * 0.035 * kaderWalk;
+      + Math.sin(Pose.gait(kader, kaderTravel)) * 0.02 * kaderWalk;
     if (speakerNow === "kader") Pose.gesture(kader, amb);
     else if (greet > 0.4) Pose.raiseArm(kader, "R", greet, amb, false);
     else if (kaderWalk <= 0.01) {
@@ -450,7 +473,7 @@ var Scene03 = (function () {
 
     /* Rafik: phone, dismissive aside to guests */
     Pose.idle(rafik, amb, 2.6);
-    rafik.group.position.set(3.9, 0, -3.7);
+    rafik.group.position.set(4.7, 0, -3.2);
     rafik.group.rotation.y = track(t, [[0, -0.9], [29, -0.9], [30.5, -2.2], [35, -2.2], [38, -0.9], [80, -0.9]]);
     Pose.breathe(rafik, amb, 2, 0.95, 1.6);
     rafik.torso.rotation.z = Math.sin(amb * 1.0 + 2) * 0.014;
