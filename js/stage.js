@@ -15,6 +15,7 @@
     }
     return made.get(m);
   }
+  window.cartoon = cartoon;
   function cartoon(scene) {
     var list = [];
     scene.traverse(function (o) { if (o.isMesh && !Array.isArray(o.material) && o.material.isMeshStandardMaterial) list.push(o); });
