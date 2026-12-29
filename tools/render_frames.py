@@ -2,13 +2,13 @@
 
 Captures the whole #stage element, so the title card, subtitles and
 fade are the exact HTML/CSS the player shows — nothing re-typeset.
-Usage: render_frames.py <scene 1|2|3|4> <start> <end> <fps> <outdir>
+Usage: render_frames.py <scene 1|2|3|4|5> <start> <end> <fps> <outdir>
 """
 import os, sys, time
 from playwright.sync_api import sync_playwright
 scene, start, end, fps = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4])
 out = sys.argv[5]; os.makedirs(out, exist_ok=True)
-mod = {'1': 'Scene01', '2': 'Scene02', '3': 'Scene03', '4': 'Scene04'}[scene]
+mod = {'1': 'Scene01', '2': 'Scene02', '3': 'Scene03', '4': 'Scene04', '5': 'Scene05'}[scene]
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader'])
     page = b.new_page(viewport={'width': 760, 'height': 1400})
