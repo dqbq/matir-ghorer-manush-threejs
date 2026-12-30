@@ -18,11 +18,10 @@
 
     Scene.update = function (t, amb) {
       update(t, amb);
-      var tt = Scene.mapT ? Scene.mapT(Math.min(t, Scene.DURATION)) : t; // shot list is on the old timeline
       var i = 0;
-      while (i < shots.length - 1 && tt >= shots[i + 1][0]) i++;
+      while (i < shots.length - 1 && t >= shots[i + 1][0]) i++;
       var s = shots[i], end = (shots[i + 1] || [duration])[0];
-      var x = Utils.clamp((tt - s[0]) / (end - s[0]), 0, 1);
+      var x = Utils.clamp((t - s[0]) / (end - s[0]), 0, 1);
       var u = reduced ? 0.5 : 0.5 * x + 0.5 * x * x * (3 - 2 * x); // soft ends, never dead still
       var L = Utils.lerp, d = 5;
 

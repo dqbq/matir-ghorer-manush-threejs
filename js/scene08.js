@@ -2,7 +2,7 @@
 /* ================= Scene08 — ছেলের সিদ্ধান্ত =================
    Composition + timeline only, same pattern as Scene05. Night lamp room: Sojib offers to quit study, recovering Rahim refuses firmly, dawn breaks at the window. 90s. */
 var Scene08 = (function () {
-  var DURATION = 51.17;
+  var DURATION = 90;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x2a3049, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -165,7 +165,7 @@ var Scene08 = (function () {
     return c;
   }
   function speakerAt(t) {
-    for (var i = 0; i < SUBS_OLD.length; i++) if (t >= SUBS_OLD[i].a && t <= SUBS_OLD[i].b) return SUBS_OLD[i].sp;
+    for (var i = 0; i < SUBS.length; i++) if (t >= SUBS[i].a && t <= SUBS[i].b) return SUBS[i].sp;
     return null;
   }
   function poseCast(c, amb, ph, spk, sp, seatedFlag) {
@@ -192,7 +192,7 @@ var Scene08 = (function () {
     return amt;
   }
   function visemes(castMap, t) {
-    SUBS_OLD.forEach(function (sub) {
+    SUBS.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b && castMap[sub.sp]) Pose.viseme(castMap[sub.sp], sub, t);
     });
   }
@@ -255,13 +255,13 @@ var Scene08 = (function () {
   mitu.group.rotation.set(0, -0.25, Math.PI / 2 - 0.12);
 
   var SUBS = [
-    { who: "সজীব", color: "#a8e6a1", text: "বাবা, আমি পড়া ছেড়ে কাজে যাব। তোমার কষ্ট আর দেখতে পারি না।", a: 3.5, b: 8.45, sp: "sojib" },
-    { who: "রহিম", color: "#ffd27f", text: "না! তুই পড়বি। আমার কষ্টের দাম তোর ভবিষ্যৎ দিয়ে শোধ হবে।", a: 10.01, b: 15.0, sp: "rahim" },
-    { who: "সজীব", color: "#a8e6a1", text: "কিন্তু বাবা, টাকা ছাড়া...", a: 16.8, b: 19.83, sp: "sojib" },
-    { who: "রহিম", color: "#ffd27f", text: "টাকার জন্য কারো কাছে মাথা নিচু করবি না। মানুষের জন্য কিছু করবি, এটাই আমার স্বপ্ন।", a: 21.39, b: 27.93, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "তোর বাবা ঠিক বলেছে বাবা। আমরা আছি তোর পাশে।", a: 29.73, b: 33.69, sp: "amena" },
-    { who: "সজীব", color: "#a8e6a1", text: "ঠিক আছে বাবা। আমি পড়ব, আর একদিন তোমাদের মুখে হাসি ফোটাব।", a: 35.37, b: 40.08, sp: "sojib" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেই রাত থেকে সজীবের চোখে জ্বলে উঠল নতুন আগুন।", a: 41.88, b: 46.67, sp: "narrator" }
+    { who: "সজীব", color: "#a8e6a1", text: "বাবা, আমি পড়া ছেড়ে কাজে যাব। তোমার কষ্ট আর দেখতে পারি না।", a: 12, b: 18, sp: "sojib" },
+    { who: "রহিম", color: "#ffd27f", text: "না! তুই পড়বি। আমার কষ্টের দাম তোর ভবিষ্যৎ দিয়ে শোধ হবে।", a: 22, b: 28, sp: "rahim" },
+    { who: "সজীব", color: "#a8e6a1", text: "কিন্তু বাবা, টাকা ছাড়া...", a: 34, b: 38, sp: "sojib" },
+    { who: "রহিম", color: "#ffd27f", text: "টাকার জন্য কারো কাছে মাথা নিচু করবি না। মানুষের জন্য কিছু করবি, এটাই আমার স্বপ্ন।", a: 42, b: 49, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "তোর বাবা ঠিক বলেছে বাবা। আমরা আছি তোর পাশে।", a: 56, b: 61, sp: "amena" },
+    { who: "সজীব", color: "#a8e6a1", text: "ঠিক আছে বাবা। আমি পড়ব, আর একদিন তোমাদের মুখে হাসি ফোটাব।", a: 66, b: 71, sp: "sojib" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেই রাত থেকে সজীবের চোখে জ্বলে উঠল নতুন আগুন।", a: 78, b: 84, sp: "narrator" }
   ];
   var CAM_KEYS = [
     { t: 0,  p: [0.4, 2.8, 7.4],   l: [-0.4, 1.05, -0.6] },
@@ -276,18 +276,7 @@ var Scene08 = (function () {
   var CAST = { rahim: rahim, amena: amena, sojib: sojib, mitu: mitu };
   var nightCol = new THREE.Color(0x33415c), dawnCol = new THREE.Color(0xf2b978);
 
-    var SUBS_OLD = [{a:12.0,b:18.0,sp:"sojib",text:"বাবা, আমি পড়া ছেড়ে কাজে যাব। তোমার কষ্ট আর দেখতে পারি না।"},{a:22.0,b:28.0,sp:"rahim",text:"না! তুই পড়বি। আমার কষ্টের দাম তোর ভবিষ্যৎ দিয়ে শোধ হবে।"},{a:34.0,b:38.0,sp:"sojib",text:"কিন্তু বাবা, টাকা ছাড়া..."},{a:42.0,b:49.0,sp:"rahim",text:"টাকার জন্য কারো কাছে মাথা নিচু করবি না। মানুষের জন্য কিছু করবি, এটাই আমার স্বপ্ন।"},{a:56.0,b:61.0,sp:"amena",text:"তোর বাবা ঠিক বলেছে বাবা। আমরা আছি তোর পাশে।"},{a:66.0,b:71.0,sp:"sojib",text:"ঠিক আছে বাবা। আমি পড়ব, আর একদিন তোমাদের মুখে হাসি ফোটাব।"},{a:78.0,b:84.0,sp:"narrator",text:"সেই রাত থেকে সজীবের চোখে জ্বলে উঠল নতুন আগুন।"}];
-  var MAP_OLD = [0.0, 12.0, 18.0, 22.0, 28.0, 34.0, 38.0, 42.0, 49.0, 56.0, 61.0, 66.0, 71.0, 78.0, 84.0, 90.0], MAP_NEW = [0.0, 3.5, 8.45, 10.01, 15.0, 16.8, 19.83, 21.39, 27.93, 29.73, 33.69, 35.37, 40.08, 41.88, 46.67, 51.17];
-  function mapT(t) { // tight cut: no dead gaps, 90.0s story in 51.17s
-    if (t <= 0) return 0;
-    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
-      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
-      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
-    }
-    return MAP_OLD[MAP_OLD.length - 1];
-  }
-  function update(tRaw, amb) {
-    var t = mapT(Math.min(tRaw, DURATION));
+  function update(t, amb) {
     var spk = speakerAt(t);
     poseCast(rahim, amb, 4.0, spk, "rahim", true);
     var firm = seg(t, 21, 22.5) * (1 - seg(t, 52, 55));
@@ -335,5 +324,5 @@ var Scene08 = (function () {
     animated.forEach(function (fn) { fn(amb); });
   }
 
-  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
+  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update };
 })();

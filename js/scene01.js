@@ -3,7 +3,7 @@
    Assembles Props + CharacterTemplate instances; builds no geometry inline.
    Timeline, camera and subtitles live here and nowhere else.              */
 var Scene01 = (function () {
-  var DURATION = 42.01;
+  var DURATION = 60;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf3cf9f, 20, 58);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -86,16 +86,16 @@ var Scene01 = (function () {
 
   /* ---- dialogue / subtitles ---- */
   var SUBS = [
-    { who: "মিতু", color: "#ffb3c1", text: "মা, আজকে কী রান্না করছ?", a: 3.5, b: 5.1, sp: "mitu" },
-    { who: "আমেনা", color: "#7fe3d0", text: "ভাত রান্না করছি মা। আর একটু আলু ভর্তা।", a: 5.45, b: 8.71, sp: "amena" },
-    { who: "মিতু", color: "#ffb3c1", text: "মা, ডিম নেই?", a: 9.06, b: 10.66, sp: "mitu" },
-    { who: "আমেনা", color: "#7fe3d0", text: "আজকে নেই মা। তোর বাবা টাকা নিয়ে এলে কিনে দেব।", a: 12.07, b: 15.84, sp: "amena" },
-    { who: "মিতু", color: "#ffb3c1", text: "আচ্ছা মা।", a: 16.19, b: 17.69, sp: "mitu" },
-    { who: "রহিম", color: "#ffd27f", text: "আমেনা, ভাত দাও। মাঠে যেতে হবে।", a: 19.12, b: 21.81, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "এই যে দিচ্ছি। আর শোনো, ঘরের চালটা আবার ফুটো হয়েছে। বৃষ্টি হলে পানি পড়ে।", a: 23.1, b: 27.44, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "জানি। এই সপ্তাহে কিছু টাকা জমাতে পারলে ঠিক করব।", a: 27.79, b: 30.49, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "তোমার কথায় তো সপ্তাহ শেষ হয়ে মাস হয়ে যায়।", a: 30.84, b: 33.96, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "অভাবের সংসারে সময়ও বড় ধীরে চলে গো।", a: 34.31, b: 37.51, sp: "rahim" }
+    { who: "মিতু", color: "#ffb3c1", text: "মা, আজকে কী রান্না করছ?", a: 11.6, b: 14.4, sp: "mitu" },
+    { who: "আমেনা", color: "#7fe3d0", text: "ভাত রান্না করছি মা। আর একটু আলু ভর্তা।", a: 14.6, b: 18.4, sp: "amena" },
+    { who: "মিতু", color: "#ffb3c1", text: "মা, ডিম নেই?", a: 18.6, b: 20.4, sp: "mitu" },
+    { who: "আমেনা", color: "#7fe3d0", text: "আজকে নেই মা। তোর বাবা টাকা নিয়ে এলে কিনে দেব।", a: 23.2, b: 27.0, sp: "amena" },
+    { who: "মিতু", color: "#ffb3c1", text: "আচ্ছা মা।", a: 27.2, b: 28.7, sp: "mitu" },
+    { who: "রহিম", color: "#ffd27f", text: "আমেনা, ভাত দাও। মাঠে যেতে হবে।", a: 31.6, b: 34.4, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "এই যে দিচ্ছি। আর শোনো, ঘরের চালটা আবার ফুটো হয়েছে। বৃষ্টি হলে পানি পড়ে।", a: 36.2, b: 42.2, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "জানি। এই সপ্তাহে কিছু টাকা জমাতে পারলে ঠিক করব।", a: 42.3, b: 45.0, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "তোমার কথায় তো সপ্তাহ শেষ হয়ে মাস হয়ে যায়।", a: 45.1, b: 48.3, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "অভাবের সংসারে সময়ও বড় ধীরে চলে গো।", a: 48.4, b: 51.6, sp: "rahim" }
   ];
 
   /* ---- movement curves + camera track ---- */
@@ -146,21 +146,10 @@ var Scene01 = (function () {
   }
 
   /* ---- timeline: poses driven through the Pose API ---- */
-    var SUBS_OLD = [{a:11.6,b:14.4,sp:"mitu",text:"মা, আজকে কী রান্না করছ?"},{a:14.6,b:18.4,sp:"amena",text:"ভাত রান্না করছি মা। আর একটু আলু ভর্তা।"},{a:18.6,b:20.4,sp:"mitu",text:"মা, ডিম নেই?"},{a:23.2,b:27.0,sp:"amena",text:"আজকে নেই মা। তোর বাবা টাকা নিয়ে এলে কিনে দেব।"},{a:27.2,b:28.7,sp:"mitu",text:"আচ্ছা মা।"},{a:31.6,b:34.4,sp:"rahim",text:"আমেনা, ভাত দাও। মাঠে যেতে হবে।"},{a:36.2,b:42.2,sp:"amena",text:"এই যে দিচ্ছি। আর শোনো, ঘরের চালটা আবার ফুটো হয়েছে। বৃষ্টি হলে পানি পড়ে।"},{a:42.3,b:45.0,sp:"rahim",text:"জানি। এই সপ্তাহে কিছু টাকা জমাতে পারলে ঠিক করব।"},{a:45.1,b:48.3,sp:"amena",text:"তোমার কথায় তো সপ্তাহ শেষ হয়ে মাস হয়ে যায়।"},{a:48.4,b:51.6,sp:"rahim",text:"অভাবের সংসারে সময়ও বড় ধীরে চলে গো।"}];
-  var MAP_OLD = [0.0, 11.6, 14.4, 14.6, 18.4, 18.6, 20.4, 23.2, 27.0, 27.2, 28.7, 31.6, 34.4, 36.2, 42.2, 42.3, 45.0, 45.1, 48.3, 48.4, 51.6, 60.0], MAP_NEW = [0.0, 3.5, 5.1, 5.45, 8.71, 9.06, 10.66, 12.07, 15.84, 16.19, 17.69, 19.12, 21.81, 23.1, 27.44, 27.79, 30.49, 30.84, 33.96, 34.31, 37.51, 42.01];
-  function mapT(t) { // tight cut: no dead gaps, 60.0s story in 42.01s
-    if (t <= 0) return 0;
-    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
-      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
-      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
-    }
-    return MAP_OLD[MAP_OLD.length - 1];
-  }
-  function update(tRaw, amb) {
-    var t = mapT(Math.min(tRaw, DURATION));
+  function update(t, amb) {
     var speakerNow = null;
-    for (var si = 0; si < SUBS_OLD.length; si++) {
-      if (t >= SUBS_OLD[si].a && t <= SUBS_OLD[si].b) { speakerNow = SUBS_OLD[si].sp; break; }
+    for (var si = 0; si < SUBS.length; si++) {
+      if (t >= SUBS[si].a && t <= SUBS[si].b) { speakerNow = SUBS[si].sp; break; }
     }
 
     /* Amina — seated at the stove, stirring */
@@ -280,7 +269,7 @@ var Scene01 = (function () {
       if (handOver > 0.01) Pose.reach(amena, "R", grip, handOver);
       if (holdAmt > 0.01) Pose.reach(rahim, "L", grip, holdAmt);
     }
-    SUBS_OLD.forEach(function (sub) {
+    SUBS.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b) Pose.viseme({ mitu: mitu, amena: amena, rahim: rahim }[sub.sp], sub, t);
     });
 
@@ -291,6 +280,6 @@ var Scene01 = (function () {
     animated.forEach(function (fn) { fn(amb); });
   }
 
-  return { scene: scene, camera: camera, cast: { amena: amena, mitu: mitu, rahim: rahim }, SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
+  return { scene: scene, camera: camera, cast: { amena: amena, mitu: mitu, rahim: rahim }, SUBS: SUBS, DURATION: DURATION, update: update };
 })();
 

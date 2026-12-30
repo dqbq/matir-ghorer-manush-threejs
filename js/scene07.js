@@ -2,7 +2,7 @@
 /* ================= Scene07 — কাদেরের কাছে সাহায্য =================
    Composition + timeline only, same pattern as Scene05. Amena asks Kader for a loan at his gate; refused, she leaves with dignity as the gate closes. 90s. */
 var Scene07 = (function () {
-  var DURATION = 45.44;
+  var DURATION = 90;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf3cf9f, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -165,7 +165,7 @@ var Scene07 = (function () {
     return c;
   }
   function speakerAt(t) {
-    for (var i = 0; i < SUBS_OLD.length; i++) if (t >= SUBS_OLD[i].a && t <= SUBS_OLD[i].b) return SUBS_OLD[i].sp;
+    for (var i = 0; i < SUBS.length; i++) if (t >= SUBS[i].a && t <= SUBS[i].b) return SUBS[i].sp;
     return null;
   }
   function poseCast(c, amb, ph, spk, sp, seatedFlag) {
@@ -192,7 +192,7 @@ var Scene07 = (function () {
     return amt;
   }
   function visemes(castMap, t) {
-    SUBS_OLD.forEach(function (sub) {
+    SUBS.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b && castMap[sub.sp]) Pose.viseme(castMap[sub.sp], sub, t);
     });
   }
@@ -249,13 +249,13 @@ var Scene07 = (function () {
   wife.group.position.set(2.95, 0, -5.15); wife.group.rotation.y = 0.35;
 
   var SUBS = [
-    { who: "আমেনা", color: "#7fe3d0", text: "ভাইজান, একটু সাহায্য চাইতে এসেছি। ওর জ্বর, ছেলের ফরমের টাকাও বাকি।", a: 3.5, b: 9.14, sp: "amena" },
-    { who: "কাদের", color: "#ffb27f", text: "আমার কাছে টাকা চাইতে এসেছ? আমারও খরচ কম না।", a: 10.7, b: 14.9, sp: "kader" },
-    { who: "রফিক", color: "#9fd8ff", text: "চাচি, সবসময় আপনাদেরই সমস্যা। নিজেদের ব্যবস্থা নিজেরা করুন।", a: 16.58, b: 21.58, sp: "rafik" },
-    { who: "আমেনা", color: "#7fe3d0", text: "ফিরিয়ে দেব ভাইজান, কথা দিচ্ছি...", a: 23.38, b: 26.23, sp: "amena" },
-    { who: "কাদের", color: "#ffb27f", text: "হবে না। যাও এখন।", a: 27.79, b: 29.6, sp: "kader" },
-    { who: "আমেনা", color: "#7fe3d0", text: "ঠিক আছে ভাইজান। আল্লাহ ভরসা।", a: 31.4, b: 34.01, sp: "amena" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন আমেনা বুঝেছিল, বড় বাড়ি থাকলেই মন বড় হয় না।", a: 35.81, b: 40.94, sp: "narrator" }
+    { who: "আমেনা", color: "#7fe3d0", text: "ভাইজান, একটু সাহায্য চাইতে এসেছি। ওর জ্বর, ছেলের ফরমের টাকাও বাকি।", a: 12, b: 18, sp: "amena" },
+    { who: "কাদের", color: "#ffb27f", text: "আমার কাছে টাকা চাইতে এসেছ? আমারও খরচ কম না।", a: 22, b: 27, sp: "kader" },
+    { who: "রফিক", color: "#9fd8ff", text: "চাচি, সবসময় আপনাদেরই সমস্যা। নিজেদের ব্যবস্থা নিজেরা করুন।", a: 32, b: 37, sp: "rafik" },
+    { who: "আমেনা", color: "#7fe3d0", text: "ফিরিয়ে দেব ভাইজান, কথা দিচ্ছি...", a: 44, b: 48, sp: "amena" },
+    { who: "কাদের", color: "#ffb27f", text: "হবে না। যাও এখন।", a: 52, b: 57, sp: "kader" },
+    { who: "আমেনা", color: "#7fe3d0", text: "ঠিক আছে ভাইজান। আল্লাহ ভরসা।", a: 64, b: 69, sp: "amena" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন আমেনা বুঝেছিল, বড় বাড়ি থাকলেই মন বড় হয় না।", a: 76, b: 83, sp: "narrator" }
   ];
   var CAM_KEYS = [
     { t: 0,  p: [-3.4, 2.6, 9.2],  l: [0.3, 1.2, -1.5] },
@@ -271,18 +271,7 @@ var Scene07 = (function () {
   ];
   var CAST = { amena: amena, kader: kader, rafik: rafik, wife: wife };
 
-    var SUBS_OLD = [{a:12.0,b:18.0,sp:"amena",text:"ভাইজান, একটু সাহায্য চাইতে এসেছি। ওর জ্বর, ছেলের ফরমের টাকাও বাকি।"},{a:22.0,b:27.0,sp:"kader",text:"আমার কাছে টাকা চাইতে এসেছ? আমারও খরচ কম না।"},{a:32.0,b:37.0,sp:"rafik",text:"চাচি, সবসময় আপনাদেরই সমস্যা। নিজেদের ব্যবস্থা নিজেরা করুন।"},{a:44.0,b:48.0,sp:"amena",text:"ফিরিয়ে দেব ভাইজান, কথা দিচ্ছি..."},{a:52.0,b:57.0,sp:"kader",text:"হবে না। যাও এখন।"},{a:64.0,b:69.0,sp:"amena",text:"ঠিক আছে ভাইজান। আল্লাহ ভরসা।"},{a:76.0,b:83.0,sp:"narrator",text:"সেদিন আমেনা বুঝেছিল, বড় বাড়ি থাকলেই মন বড় হয় না।"}];
-  var MAP_OLD = [0.0, 12.0, 18.0, 22.0, 27.0, 32.0, 37.0, 44.0, 48.0, 52.0, 57.0, 64.0, 69.0, 76.0, 83.0, 90.0], MAP_NEW = [0.0, 3.5, 9.14, 10.7, 14.9, 16.58, 21.58, 23.38, 26.23, 27.79, 29.6, 31.4, 34.01, 35.81, 40.94, 45.44];
-  function mapT(t) { // tight cut: no dead gaps, 90.0s story in 45.44s
-    if (t <= 0) return 0;
-    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
-      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
-      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
-    }
-    return MAP_OLD[MAP_OLD.length - 1];
-  }
-  function update(tRaw, amb) {
-    var t = mapT(Math.min(tRaw, DURATION));
+  function update(t, amb) {
     var spk = speakerAt(t);
     /* Amena: walks in, pleads with folded hands, leaves with dignity */
     poseCast(amena, amb, 5.2, spk, "amena", false);
@@ -334,5 +323,5 @@ var Scene07 = (function () {
     animated.forEach(function (fn) { fn(amb); });
   }
 
-  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
+  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update };
 })();

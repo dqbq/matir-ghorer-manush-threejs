@@ -2,7 +2,7 @@
 /* ================= Scene09 — সময় বদলায় =================
    Composition + timeline only, same pattern as Scene05. Montage: study, tutoring, result, job, first salary, gifts, repaired roof, Mitu egg callback. 100s. */
 var Scene09 = (function () {
-  var DURATION = 50.42;
+  var DURATION = 100;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf3cf9f, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -165,7 +165,7 @@ var Scene09 = (function () {
     return c;
   }
   function speakerAt(t) {
-    for (var i = 0; i < SUBS_OLD.length; i++) if (t >= SUBS_OLD[i].a && t <= SUBS_OLD[i].b) return SUBS_OLD[i].sp;
+    for (var i = 0; i < SUBS.length; i++) if (t >= SUBS[i].a && t <= SUBS[i].b) return SUBS[i].sp;
     return null;
   }
   function poseCast(c, amb, ph, spk, sp, seatedFlag) {
@@ -192,7 +192,7 @@ var Scene09 = (function () {
     return amt;
   }
   function visemes(castMap, t) {
-    SUBS_OLD.forEach(function (sub) {
+    SUBS.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b && castMap[sub.sp]) Pose.viseme(castMap[sub.sp], sub, t);
     });
   }
@@ -272,14 +272,14 @@ var Scene09 = (function () {
   kid1.group.scale.setScalar(0.85); kid2.group.scale.setScalar(0.78);
 
   var SUBS = [
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "দিন গেল, মাস গেল, বছর গেল। সজীব থামেনি।", a: 3.5, b: 8.17, sp: "narrator" },
-    { who: "সজীব", color: "#a8e6a1", text: "মা, আমি টিউশনি পেয়েছি। এখন থেকে সংসারেও সাহায্য হবে।", a: 9.97, b: 14.37, sp: "sojib" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "পরীক্ষায় ভালো ফল, তারপর চাকরি। প্রথম বেতন হাতে পেয়ে সজীব ছুটল বাড়ি।", a: 16.17, b: 22.17, sp: "narrator" },
-    { who: "সজীব", color: "#a8e6a1", text: "বাবা, মা... আমার প্রথম বেতন। এটা তোমাদের জন্য।", a: 23.97, b: 28.65, sp: "sojib" },
-    { who: "আমেনা", color: "#7fe3d0", text: "আমার ছেলে... আল্লাহ তোকে অনেক বড় করুক।", a: 30.21, b: 33.74, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "আজ আমার বুকটা গর্বে ভরে গেছে রে।", a: 35.3, b: 38.53, sp: "rahim" },
-    { who: "মিতু", color: "#ffb3c1", text: "ভাইয়া, আমার জন্য ডিম এনেছ তো?", a: 40.21, b: 41.99, sp: "mitu" },
-    { who: "সজীব", color: "#a8e6a1", text: "এনেছি মা, অনেক ডিম এনেছি।", a: 43.31, b: 45.92, sp: "sojib" }
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "দিন গেল, মাস গেল, বছর গেল। সজীব থামেনি।", a: 10, b: 16, sp: "narrator" },
+    { who: "সজীব", color: "#a8e6a1", text: "মা, আমি টিউশনি পেয়েছি। এখন থেকে সংসারেও সাহায্য হবে।", a: 26, b: 31, sp: "sojib" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "পরীক্ষায় ভালো ফল, তারপর চাকরি। প্রথম বেতন হাতে পেয়ে সজীব ছুটল বাড়ি।", a: 42, b: 48, sp: "narrator" },
+    { who: "সজীব", color: "#a8e6a1", text: "বাবা, মা... আমার প্রথম বেতন। এটা তোমাদের জন্য।", a: 56, b: 62, sp: "sojib" },
+    { who: "আমেনা", color: "#7fe3d0", text: "আমার ছেলে... আল্লাহ তোকে অনেক বড় করুক।", a: 66, b: 70, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "আজ আমার বুকটা গর্বে ভরে গেছে রে।", a: 74, b: 79, sp: "rahim" },
+    { who: "মিতু", color: "#ffb3c1", text: "ভাইয়া, আমার জন্য ডিম এনেছ তো?", a: 84, b: 88, sp: "mitu" },
+    { who: "সজীব", color: "#a8e6a1", text: "এনেছি মা, অনেক ডিম এনেছি।", a: 90, b: 94, sp: "sojib" }
   ];
   var CAM_KEYS = [
     { t: 0,   p: [-4.2, 2.4, 4.6],  l: [-1.6, 0.9, -1.1] },
@@ -295,18 +295,7 @@ var Scene09 = (function () {
   ];
   var CAST = { sojib: sojib, rahim: rahim, amena: amena, mitu: mitu };
 
-    var SUBS_OLD = [{a:10.0,b:16.0,sp:"narrator",text:"দিন গেল, মাস গেল, বছর গেল। সজীব থামেনি।"},{a:26.0,b:31.0,sp:"sojib",text:"মা, আমি টিউশনি পেয়েছি। এখন থেকে সংসারেও সাহায্য হবে।"},{a:42.0,b:48.0,sp:"narrator",text:"পরীক্ষায় ভালো ফল, তারপর চাকরি। প্রথম বেতন হাতে পেয়ে সজীব ছুটল বাড়ি।"},{a:56.0,b:62.0,sp:"sojib",text:"বাবা, মা... আমার প্রথম বেতন। এটা তোমাদের জন্য।"},{a:66.0,b:70.0,sp:"amena",text:"আমার ছেলে... আল্লাহ তোকে অনেক বড় করুক।"},{a:74.0,b:79.0,sp:"rahim",text:"আজ আমার বুকটা গর্বে ভরে গেছে রে।"},{a:84.0,b:88.0,sp:"mitu",text:"ভাইয়া, আমার জন্য ডিম এনেছ তো?"},{a:90.0,b:94.0,sp:"sojib",text:"এনেছি মা, অনেক ডিম এনেছি।"}];
-  var MAP_OLD = [0.0, 10.0, 16.0, 26.0, 31.0, 42.0, 48.0, 56.0, 62.0, 66.0, 70.0, 74.0, 79.0, 84.0, 88.0, 90.0, 94.0, 100.0], MAP_NEW = [0.0, 3.5, 8.17, 9.97, 14.37, 16.17, 22.17, 23.97, 28.65, 30.21, 33.74, 35.3, 38.53, 40.21, 41.99, 43.31, 45.92, 50.42];
-  function mapT(t) { // tight cut: no dead gaps, 100.0s story in 50.42s
-    if (t <= 0) return 0;
-    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
-      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
-      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
-    }
-    return MAP_OLD[MAP_OLD.length - 1];
-  }
-  function update(tRaw, amb) {
-    var t = mapT(Math.min(tRaw, DURATION));
+  function update(t, amb) {
     var spk = speakerAt(t);
     /* season light: lamp dawn -> day -> golden evening */
     var dayAmt = seg(t, 16, 30), goldAmt = seg(t, 72, 92);
@@ -414,5 +403,5 @@ var Scene09 = (function () {
     animated.forEach(function (fn) { fn(amb); });
   }
 
-  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
+  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update };
 })();

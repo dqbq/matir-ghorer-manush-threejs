@@ -2,7 +2,7 @@
 /* ================= Scene10 — আসল আত্মীয় কে? =================
    Composition + timeline only, same pattern as Scene05. Finale: repaired house, Kader apologises at the gate, Kashem honoured at the family table, golden wide. 95s. */
 var Scene10 = (function () {
-  var DURATION = 49.78;
+  var DURATION = 95;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf6d9a8, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -165,7 +165,7 @@ var Scene10 = (function () {
     return c;
   }
   function speakerAt(t) {
-    for (var i = 0; i < SUBS_OLD.length; i++) if (t >= SUBS_OLD[i].a && t <= SUBS_OLD[i].b) return SUBS_OLD[i].sp;
+    for (var i = 0; i < SUBS.length; i++) if (t >= SUBS[i].a && t <= SUBS[i].b) return SUBS[i].sp;
     return null;
   }
   function poseCast(c, amb, ph, spk, sp, seatedFlag) {
@@ -192,7 +192,7 @@ var Scene10 = (function () {
     return amt;
   }
   function visemes(castMap, t) {
-    SUBS_OLD.forEach(function (sub) {
+    SUBS.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b && castMap[sub.sp]) Pose.viseme(castMap[sub.sp], sub, t);
     });
   }
@@ -262,13 +262,13 @@ var Scene10 = (function () {
   mitu.group.position.set(-0.35, 0, -2.0); mitu.group.rotation.y = -0.4;
 
   var SUBS = [
-    { who: "কাদের", color: "#ffb27f", text: "রহিম, শুনলাম সজীব অনেক বড় হয়েছে। আমাদের কথা মনে রাখিস।", a: 3.5, b: 8.62, sp: "kader" },
-    { who: "রহিম", color: "#ffd27f", text: "ভাই, সেদিন দাওয়াতে আমার মেয়েটা না খেয়ে ফিরেছিল, মনে আছে?", a: 10.18, b: 15.26, sp: "rahim" },
-    { who: "কাদের", color: "#ffb27f", text: "ভুল হয়ে গেছে রে। আমাকে ক্ষমা করে দে।", a: 17.06, b: 20.41, sp: "kader" },
-    { who: "রহিম", color: "#ffd27f", text: "ক্ষমা করলাম ভাই। কিন্তু আসল আত্মীয় কে, সেটা আমি সেদিনই বুঝেছিলাম।", a: 22.09, b: 27.81, sp: "rahim" },
-    { who: "কাশেম", color: "#c9a86a", text: "রহিম, ডাকলি কেন? সব ঠিক আছে তো?", a: 29.61, b: 32.77, sp: "kashem" },
-    { who: "রহিম", color: "#ffd27f", text: "কাশেম, তুই আমার ভাই। আজ থেকে তুই এই বাড়িরই মানুষ।", a: 34.21, b: 38.92, sp: "rahim" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "মানুষের মূল্য তার সম্পদে নয়, তার মানবিকতায়।", a: 40.72, b: 45.28, sp: "narrator" }
+    { who: "কাদের", color: "#ffb27f", text: "রহিম, শুনলাম সজীব অনেক বড় হয়েছে। আমাদের কথা মনে রাখিস।", a: 14, b: 20, sp: "kader" },
+    { who: "রহিম", color: "#ffd27f", text: "ভাই, সেদিন দাওয়াতে আমার মেয়েটা না খেয়ে ফিরেছিল, মনে আছে?", a: 24, b: 30, sp: "rahim" },
+    { who: "কাদের", color: "#ffb27f", text: "ভুল হয়ে গেছে রে। আমাকে ক্ষমা করে দে।", a: 36, b: 41, sp: "kader" },
+    { who: "রহিম", color: "#ffd27f", text: "ক্ষমা করলাম ভাই। কিন্তু আসল আত্মীয় কে, সেটা আমি সেদিনই বুঝেছিলাম।", a: 46, b: 52, sp: "rahim" },
+    { who: "কাশেম", color: "#c9a86a", text: "রহিম, ডাকলি কেন? সব ঠিক আছে তো?", a: 58, b: 63, sp: "kashem" },
+    { who: "রহিম", color: "#ffd27f", text: "কাশেম, তুই আমার ভাই। আজ থেকে তুই এই বাড়িরই মানুষ।", a: 66, b: 72, sp: "rahim" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "মানুষের মূল্য তার সম্পদে নয়, তার মানবিকতায়।", a: 80, b: 87, sp: "narrator" }
   ];
   var CAM_KEYS = [
     { t: 0,  p: [0.3, 2.7, 8.6],   l: [-0.4, 1.2, -2.0] },
@@ -284,18 +284,7 @@ var Scene10 = (function () {
   ];
   var CAST = { rahim: rahim, amena: amena, sojib: sojib, mitu: mitu, kader: kader, kashem: kashem };
 
-    var SUBS_OLD = [{a:14.0,b:20.0,sp:"kader",text:"রহিম, শুনলাম সজীব অনেক বড় হয়েছে। আমাদের কথা মনে রাখিস।"},{a:24.0,b:30.0,sp:"rahim",text:"ভাই, সেদিন দাওয়াতে আমার মেয়েটা না খেয়ে ফিরেছিল, মনে আছে?"},{a:36.0,b:41.0,sp:"kader",text:"ভুল হয়ে গেছে রে। আমাকে ক্ষমা করে দে।"},{a:46.0,b:52.0,sp:"rahim",text:"ক্ষমা করলাম ভাই। কিন্তু আসল আত্মীয় কে, সেটা আমি সেদিনই বুঝেছিলাম।"},{a:58.0,b:63.0,sp:"kashem",text:"রহিম, ডাকলি কেন? সব ঠিক আছে তো?"},{a:66.0,b:72.0,sp:"rahim",text:"কাশেম, তুই আমার ভাই। আজ থেকে তুই এই বাড়িরই মানুষ।"},{a:80.0,b:87.0,sp:"narrator",text:"মানুষের মূল্য তার সম্পদে নয়, তার মানবিকতায়।"}];
-  var MAP_OLD = [0.0, 14.0, 20.0, 24.0, 30.0, 36.0, 41.0, 46.0, 52.0, 58.0, 63.0, 66.0, 72.0, 80.0, 87.0, 95.0], MAP_NEW = [0.0, 3.5, 8.62, 10.18, 15.26, 17.06, 20.41, 22.09, 27.81, 29.61, 32.77, 34.21, 38.92, 40.72, 45.28, 49.78];
-  function mapT(t) { // tight cut: no dead gaps, 95.0s story in 49.78s
-    if (t <= 0) return 0;
-    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
-      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
-      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
-    }
-    return MAP_OLD[MAP_OLD.length - 1];
-  }
-  function update(tRaw, amb) {
-    var t = mapT(Math.min(tRaw, DURATION));
+  function update(t, amb) {
     var spk = speakerAt(t);
     /* Rahim: calm at the gate, forgives, then honours Kashem */
     poseCast(rahim, amb, 4.0, spk, "rahim", false);
@@ -363,5 +352,5 @@ var Scene10 = (function () {
     animated.forEach(function (fn) { fn(amb); });
   }
 
-  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
+  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update };
 })();

@@ -45,8 +45,7 @@
   var update = Scene01.update;
   Scene01.update = function (t, amb) {
     update(t, amb);
-    var tt = Scene01.mapT ? Scene01.mapT(Math.min(t, Scene01.DURATION)) : t;
-    var scatter = Utils.seg(tt, 53, 56);
+    var scatter = Utils.seg(t, 53, 56);
     hens.forEach(function (h) {
       var a = t * 0.32 + h.ph, x = h.x + Math.sin(a) * 0.3 + scatter * 0.9, z = h.z + Math.cos(a * 0.8) * 0.25 + scatter * 0.2;
       var peck = scatter > 0.01 ? 0 : Math.max(0, Math.sin(t * 1.3 + h.ph * 3)), run = scatter * (1 - scatter) * 4;
@@ -62,7 +61,7 @@
       l.rotation.set(t * 1.7 + i, t * 0.9 + i * 2, t * 1.2);
     });
     flies.forEach(function (f, i) {
-      f.g.visible = tt < 11.4 || tt > 51.6; // keep them out of the close-ups
+      f.g.visible = t < 11.4 || t > 51.6; // keep them out of the close-ups
       var a = t * 0.5 + i * 3;
       f.g.position.set(-0.3 + Math.sin(a) * 1.5, 1.35 + Math.sin(a * 2.7) * 0.3, -1.5 + Math.cos(a * 1.3) * 0.8);
       f.g.rotation.y = a + Math.PI / 2;

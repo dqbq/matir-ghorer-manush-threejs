@@ -60,25 +60,25 @@ var titleScene = document.getElementById("titleScene");
 var captionUnder = document.getElementById("captionUnder");
 var SCENES = {
   scene:  { mod: Scene01, label: "দৃশ্য ১", title: "দৃশ্য ১ — গ্রামের সকাল",
-            cap: "গ্রামের সকাল · প্রায় ৪২ সেকেন্ড", voice: "audio/scene01-full.mp3?v=4" },
+            cap: "গ্রামের সকাল · প্রায় ১ মিনিট", voice: "audio/scene01-full.mp3?v=4" },
   scene2: { mod: Scene02, label: "দৃশ্য ২", title: "দৃশ্য ২ — দুই ভাই, দুই জীবন",
-            cap: "দুই ভাই, দুই জীবন · প্রায় ৪৬ সেকেন্ড", voice: "audio/scene02-full.mp3" },
+            cap: "দুই ভাই, দুই জীবন · প্রায় ১ মিনিট ১০ সেকেন্ড", voice: "audio/scene02-full.mp3" },
   scene3: { mod: Scene03, label: "দৃশ্য ৩", title: "দৃশ্য ৩ — আত্মীয়ের বাড়ির দাওয়াত",
-            cap: "আত্মীয়ের বাড়ির দাওয়াত · প্রায় ৪০ সেকেন্ড", voice: "audio/scene03-full.mp3" },
+            cap: "আত্মীয়ের বাড়ির দাওয়াত · প্রায় ১ মিনিট ২০ সেকেন্ড", voice: "audio/scene03-full.mp3" },
   scene4: { mod: Scene04, label: "দৃশ্য ৪", title: "দৃশ্য ৪ — অপমান",
-            cap: "অপমান · প্রায় ৪৮ সেকেন্ড", voice: "audio/scene04-full.mp3" },
+            cap: "অপমান · প্রায় ১ মিনিট ১৫ সেকেন্ড", voice: "audio/scene04-full.mp3" },
   scene5: { mod: Scene05, label: "দৃশ্য ৫", title: "দৃশ্য ৫ — বৃষ্টির রাত",
-            cap: "বৃষ্টির রাত · প্রায় ৫৭ সেকেন্ড", voice: "audio/scene05-full.mp3" },
+            cap: "বৃষ্টির রাত · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene05-full.mp3" },
   scene6: { mod: Scene06, label: "দৃশ্য ৬", title: "দৃশ্য ৬ — পাশে মানুষ",
-            cap: "পাশে মানুষ · প্রায় ৪৭ সেকেন্ড", voice: "audio/scene06-full.mp3" },
+            cap: "পাশে মানুষ · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene06-full.mp3" },
   scene7: { mod: Scene07, label: "দৃশ্য ৭", title: "দৃশ্য ৭ — কাদেরের কাছে সাহায্য",
-            cap: "কাদেরের কাছে সাহায্য · প্রায় ৪৫ সেকেন্ড", voice: "audio/scene07-full.mp3" },
+            cap: "কাদেরের কাছে সাহায্য · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene07-full.mp3" },
   scene8: { mod: Scene08, label: "দৃশ্য ৮", title: "দৃশ্য ৮ — ছেলের সিদ্ধান্ত",
-            cap: "ছেলের সিদ্ধান্ত · প্রায় ৫১ সেকেন্ড", voice: "audio/scene08-full.mp3" },
+            cap: "ছেলের সিদ্ধান্ত · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene08-full.mp3" },
   scene9: { mod: Scene09, label: "দৃশ্য ৯", title: "দৃশ্য ৯ — সময় বদলায়",
-            cap: "সময় বদলায় · প্রায় ৫০ সেকেন্ড", voice: "audio/scene09-full.mp3" },
+            cap: "সময় বদলায় · প্রায় ১ মিনিট ৪০ সেকেন্ড", voice: "audio/scene09-full.mp3" },
   scene10: { mod: Scene10, label: "দৃশ্য ১০", title: "দৃশ্য ১০ — আসল আত্মীয় কে?",
-            cap: "আসল আত্মীয় কে? · প্রায় ৫০ সেকেন্ড", voice: "audio/scene10-full.mp3" }
+            cap: "আসল আত্মীয় কে? · প্রায় ১ মিনিট ৩৫ সেকেন্ড", voice: "audio/scene10-full.mp3" }
 };
 var DURATION = Scene01.DURATION, SUBS = Scene01.SUBS;
 var BN = "০১২৩৪৫৬৭৮৯";
@@ -132,9 +132,9 @@ function refreshUI() {
     ? "আসল আত্মীয় কে?"
     : "আজ মিতুর আবদার—একটা ডিম।";
   hookLine.textContent = hookText;
-  var hookVisible = started && !ended && tNow >= 0.15 && tNow < 2.6;
+  var hookVisible = started && !ended && tNow >= 0.15 && tNow < 4.2;
   hookCard.classList.toggle("show", hookVisible);
-  titleCard.classList.toggle("show", !started || (tNow > 2.6 && tNow < 3.4 && !ended));
+  titleCard.classList.toggle("show", !started || (tNow > 4.2 && tNow < 7.8 && !ended));
   var cur = null;
   for (var i = 0; i < SUBS.length; i++) if (tNow >= SUBS[i].a && tNow <= SUBS[i].b) { cur = SUBS[i]; break; }
   var key = cur ? cur.who + cur.a : "";
@@ -148,7 +148,7 @@ function refreshUI() {
   }
   subtitleEl.classList.toggle("show", !!cur && started && !ended);
   var fade = seg(tNow, DURATION - 1.3, DURATION);
-  if (started && tNow < 0.9) fade = Math.max(fade, 1 - seg(tNow, 0, 0.7));
+  if (started && tNow < 1.6) fade = Math.max(fade, 1 - seg(tNow, 0, 1.4));
   fadeBlack.style.opacity = ended ? 1 : fade.toFixed(3);
   var pct = (tNow / DURATION) * 100;
   progFill.style.width = pct + "%";
