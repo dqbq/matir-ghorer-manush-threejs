@@ -3,9 +3,9 @@
    Composition + timeline only, same pattern as Scene03.
    Evening road home from Kader's gate: the family walks in silence,
    Mitu asks her question, Rahim kneels to her level, and they walk
-   on toward the mud house's warm window. 75s. */
+   on toward the mud house's warm window. 37s, approved voice v3 pacing. */
 var Scene04 = (function () {
-  var DURATION = 75;
+  var DURATION = 37;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x2c3350, 20, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 240);
@@ -211,13 +211,13 @@ var Scene04 = (function () {
 
   /* ---- dialogue / subtitles ---- */
   var SUBS = [
-    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আমরা কি গরিব বলে আমাদের খেতে দিল না?", a: 12, b: 16, sp: "mitu" },
-    { who: "রহিম", color: "#ffd27f", text: "মা, টাকা কম থাকলেও মানুষের সম্মান কম হয় না।", a: 18, b: 24, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "ও শুধু খেতে চেয়েছিল...", a: 28, b: 32, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "আমি জানি। কিন্তু অপমানের খাবারের চেয়ে না খেয়ে ফেরা ভালো।", a: 36, b: 43, sp: "rahim" },
-    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আমি বড় হয়ে তোমাকে অনেক খাবার কিনে দেব।", a: 48, b: 52, sp: "mitu" },
-    { who: "রহিম", color: "#ffd27f", text: "তুই মানুষ হ মা, সেটাই আমার সবচেয়ে বড় পাওয়া।", a: 54, b: 58, sp: "rahim" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন মিতু বুঝেছিল, গরিব হওয়া অপরাধ নয়।", a: 64, b: 70, sp: "narrator" }
+    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আমরা কি গরিব বলে আমাদের খেতে দিল না?", a: 3, b: 5.46, sp: "mitu" },
+    { who: "রহিম", color: "#ffd27f", text: "মা, টাকা কম থাকলেও মানুষের সম্মান কম হয় না।", a: 6.7, b: 11.09, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "ও শুধু খেতে চেয়েছিল...", a: 12.3, b: 14.3, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "আমি জানি। কিন্তু অপমানের খাবারের চেয়ে না খেয়ে ফেরা ভালো।", a: 15.5, b: 20.34, sp: "rahim" },
+    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আমি বড় হয়ে তোমাকে অনেক খাবার কিনে দেব।", a: 21.6, b: 24.12, sp: "mitu" },
+    { who: "রহিম", color: "#ffd27f", text: "তুই মানুষ হ মা, সেটাই আমার সবচেয়ে বড় পাওয়া।", a: 25.3, b: 28.9, sp: "rahim" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন মিতু বুঝেছিল, গরিব হওয়া অপরাধ নয়।", a: 30.1, b: 34.31, sp: "narrator" }
   ];
 
   /* ---- movement: out of the gate, stop on the road, walk home ---- */
@@ -227,22 +227,21 @@ var Scene04 = (function () {
     { c: mitu, off: [0.58, 0.12], ph: 6.1 },
     { c: amena, off: [-0.95, 0.75], ph: 5.2 }
   ];
-  function roadU(t) { // walk 1-11.5, stand 11.5-60, walk home 60-73
-    return track(t, [[0, 0.03], [1, 0.03], [11.5, 0.47], [60, 0.47], [73, 0.94], [75, 0.94]]);
+  function roadU(t) { // short walk-in 0.3-2.8 (nearer start, same leg speed), stand, walk home 29.2-36.2
+    return track(t, [[0, 0.34], [0.3, 0.34], [2.8, 0.47], [29.2, 0.47], [36.2, 0.70], [37, 0.70]]);
   }
 
   var CAM_KEYS = [
-    { t: 0,    p: [6.4, 3.4, 1.5],    l: [3.2, 1.25, 9.5] },
-    { t: 7,    p: [4.6, 2.6, -0.6],   l: [2.0, 1.1, 5.2] },
-    { t: 12,   p: [3.9, 2.3, -2.6],  l: [0.85, 1.0, 2.1] },
-    { t: 17,   p: [3.2, 1.85, -1.9], l: [0.95, 0.92, 1.9] },
-    { t: 25,   p: [2.8, 1.75, -1.8],  l: [0.9, 0.9, 1.9] },
-    { t: 34,   p: [-2.5, 1.9, -1.9], l: [0.45, 0.95, 2.0] },
-    { t: 44,   p: [3.0, 1.8, -1.85], l: [0.95, 0.9, 1.9] },
-    { t: 53,   p: [2.65, 1.7, -1.7],l: [0.95, 0.88, 1.9] },
-    { t: 60,   p: [3.5, 2.25, -2.4],   l: [0.6, 1.05, 1.6] },
-    { t: 66,   p: [3.4, 2.7, 1.8],    l: [-0.4, 1.15, -4.6] },
-    { t: 75,   p: [4.2, 3.3, 0.6],    l: [-1.0, 1.3, -9.6] }
+    { t: 0,    p: [5.2, 3.0, 0.2],    l: [2.2, 1.1, 6.5] },
+    { t: 2.8,  p: [3.9, 2.3, -2.6],   l: [0.85, 1.0, 2.1] },
+    { t: 5.8,  p: [3.2, 1.85, -1.9],  l: [0.95, 0.92, 1.9] },
+    { t: 11.5, p: [2.8, 1.75, -1.8],  l: [0.9, 0.9, 1.9] },
+    { t: 14.8, p: [-2.5, 1.9, -1.9],  l: [0.45, 0.95, 2.0] },
+    { t: 20.8, p: [3.0, 1.8, -1.85],  l: [0.95, 0.9, 1.9] },
+    { t: 24.8, p: [2.65, 1.7, -1.7],  l: [0.95, 0.88, 1.9] },
+    { t: 29.3, p: [3.5, 2.25, -2.4],  l: [0.6, 1.05, 1.6] },
+    { t: 33,   p: [3.4, 2.7, 1.8],    l: [-0.4, 1.15, -4.6] },
+    { t: 37,   p: [4.2, 3.3, 0.6],    l: [-1.0, 1.3, -9.6] }
   ];
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -285,10 +284,10 @@ var Scene04 = (function () {
     }
     var u = roadU(t);
     var centre = roadCurve.getPointAt(u);
-    var walkAmt = (seg(t, 1, 2) * (1 - seg(t, 10.6, 11.5))) +
-                  (seg(t, 60, 60.8) * (1 - seg(t, 72.2, 73)));
-    var kneel = seg(t, 16.4, 18) * (1 - seg(t, 58.4, 60)); // down to Mitu's level
-    var faceEach = seg(t, 11.5, 12.4) * (1 - seg(t, 59.6, 60.6)); // stopped, turned to each other
+    var walkAmt = (seg(t, 0.3, 0.9) * (1 - seg(t, 2.2, 2.8))) +
+                  (seg(t, 29.2, 29.9) * (1 - seg(t, 35.6, 36.2)));
+    var kneel = seg(t, 5.6, 6.7) * (1 - seg(t, 28.6, 29.4)); // down to Mitu's level
+    var faceEach = seg(t, 2.8, 3.3) * (1 - seg(t, 29.0, 29.8)); // stopped, turned to each other
 
     fam.forEach(function (f) {
       var c = f.c;
@@ -301,7 +300,7 @@ var Scene04 = (function () {
       var stopYaw = c === rahim ? 1.85 : c === mitu ? -1.35 : 1.25;
       c.group.rotation.y = Utils.blendAngle(yaw, stopYaw, faceEach);
       if (walkAmt <= 0.01) {
-        var sink = t < 48 ? 0.75 : 0.35; // grief first, then the promise lifts it
+        var sink = t < 21.6 ? 0.75 : 0.35; // grief first, then the promise lifts it
         Pose.moodSad(c, sink * (c === mitu ? 0.6 : 0.75) * (1 - kneel * 0.35));
       }
       Pose.breathe(c, amb, f.ph, 0.92, 1.3);
@@ -319,7 +318,7 @@ var Scene04 = (function () {
       mitu.armL.el.rotation.x = -0.25 * hold;
     }
     /* Mitu's question: tugs his hand, looks up */
-    var ask = seg(t, 11.8, 12.6) * (1 - seg(t, 15.8, 16.6));
+    var ask = seg(t, 2.9, 3.5) * (1 - seg(t, 5.3, 5.9));
     if (ask > 0.01) {
       mitu.armL.sh.rotation.x += Math.sin(amb * 3.4) * 0.09 * ask;
       mitu.head.rotation.x = -0.34 * ask;
@@ -337,20 +336,20 @@ var Scene04 = (function () {
       mitu.head.rotation.x = -0.10 * kneel;
     }
     /* Amena aside: hand to her chest, quiet grief, no excess */
-    var aside = seg(t, 27.6, 28.6) * (1 - seg(t, 34, 35.2));
+    var aside = seg(t, 12.1, 12.7) * (1 - seg(t, 14.2, 14.9));
     if (aside > 0.01) {
       amena.armR.sh.rotation.x = -0.62 * aside; amena.armR.el.rotation.x = -1.25 * aside;
       amena.head.rotation.x = 0.30 * aside;
       amena.torso.rotation.x = 0.07 * aside;
     }
     /* the promise: Mitu straightens, small determined nod */
-    var promise = seg(t, 47.6, 48.6) * (1 - seg(t, 52.4, 53.4));
+    var promise = seg(t, 21.4, 22.0) * (1 - seg(t, 23.9, 24.6));
     if (promise > 0.01) {
       mitu.torso.rotation.x = -0.05 * promise;
       mitu.head.rotation.x = -0.16 * promise + Math.sin(amb * 2.8) * 0.035 * promise;
     }
     /* gentle smile + head pat for the last line */
-    var pat = seg(t, 54.4, 55.4) * (1 - seg(t, 57.8, 58.8));
+    var pat = seg(t, 25.5, 26.2) * (1 - seg(t, 28.5, 29.1));
     if (pat > 0.01) {
       rahim.armR.sh.rotation.x = -0.72 - 0.55 * pat;
       rahim.armR.sh.rotation.z = 0.30 * pat;
@@ -359,11 +358,11 @@ var Scene04 = (function () {
     }
     /* heads and faces: silence first, warmth at the end */
     if (ask <= 0.01 && kneel <= 0.01) {
-      rahim.head.rotation.x = track(t, [[0, 0.24], [11, 0.26], [60, 0.12], [75, 0.08]]);
-      mitu.head.rotation.x = track(t, [[0, 0.28], [11, 0.30], [60, 0.10], [75, 0.05]]);
-      amena.head.rotation.x = track(t, [[0, 0.22], [27, 0.24], [60, 0.12], [75, 0.08]]);
+      rahim.head.rotation.x = track(t, [[0, 0.24], [3, 0.26], [29, 0.12], [37, 0.08]]);
+      mitu.head.rotation.x = track(t, [[0, 0.28], [3, 0.30], [29, 0.10], [37, 0.05]]);
+      amena.head.rotation.x = track(t, [[0, 0.22], [12, 0.24], [29, 0.12], [37, 0.08]]);
     }
-    var warm = seg(t, 47.6, 54);
+    var warm = seg(t, 21.4, 25.3);
     Pose.face(mitu, amb, 6.1, 0.4, -0.15, -0.75 + warm * 1.25);
     Pose.face(amena, amb, 5.2, 0.35, -0.15, -0.6 + warm * 0.8);
     Pose.face(rahim, amb, 4.0, 0.4, -0.1, -0.55 + warm * 1.05);

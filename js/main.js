@@ -66,7 +66,7 @@ var SCENES = {
   scene3: { mod: Scene03, label: "দৃশ্য ৩", title: "দৃশ্য ৩ — আত্মীয়ের বাড়ির দাওয়াত",
             cap: "আত্মীয়ের বাড়ির দাওয়াত · প্রায় ১ মিনিট ২০ সেকেন্ড", voice: "audio/scene03-full.mp3" },
   scene4: { mod: Scene04, label: "দৃশ্য ৪", title: "দৃশ্য ৪ — অপমান",
-            cap: "অপমান · প্রায় ১ মিনিট ১৫ সেকেন্ড", voice: "audio/scene04-full.mp3" },
+            cap: "অপমান · প্রায় ৩৭ সেকেন্ড", voice: "audio/scene04-full.mp3" },
   scene5: { mod: Scene05, label: "দৃশ্য ৫", title: "দৃশ্য ৫ — বৃষ্টির রাত",
             cap: "বৃষ্টির রাত · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene05-full.mp3" },
   scene6: { mod: Scene06, label: "দৃশ্য ৬", title: "দৃশ্য ৬ — পাশে মানুষ",
@@ -132,9 +132,11 @@ function refreshUI() {
     ? "আসল আত্মীয় কে?"
     : "আজ মিতুর আবদার—একটা ডিম।";
   hookLine.textContent = hookText;
-  var hookVisible = started && !ended && tNow >= 0.15 && tNow < 4.2;
+  var firstLine = SUBS.length ? SUBS[0].a : 12;
+  var hookEnd = Math.min(4.2, Math.max(1.2, firstLine - 1.5));
+  var hookVisible = started && !ended && tNow >= 0.15 && tNow < hookEnd;
   hookCard.classList.toggle("show", hookVisible);
-  titleCard.classList.toggle("show", !started || (tNow > 4.2 && tNow < 7.8 && !ended));
+  titleCard.classList.toggle("show", !started || (tNow >= hookEnd && tNow < Math.min(7.8, firstLine - 0.15) && !ended));
   var cur = null;
   for (var i = 0; i < SUBS.length; i++) if (tNow >= SUBS[i].a && tNow <= SUBS[i].b) { cur = SUBS[i]; break; }
   var key = cur ? cur.who + cur.a : "";

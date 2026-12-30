@@ -21,20 +21,19 @@
 
   var c4 = Scene04.cast;
   play(Scene04, [
-    [0, 6.5, "rahim", [0.7, 4.1, 2.5], [0.4, 3.4, 2.4], [0, 0.9, -1], [0, 1, -1], 42],          // rear tracking
-    [6.5, 11.6, "rahim", [0.8, 0.8, -3.8], [-0.5, 1.0, -3.0], [0, 1, 0], [0, 1.1, 0], 40],      // low, from the front
-    [24.6, 27.6, "amena", [3.1, 1.7, 2.4], [2.6, 1.6, 2.0], [0, 1.05, 0], [0, 1.15, 0], 34],     // her silence
-    [32.6, 35.6, "rahim", [-1.4, 1.8, -3.6], [-1.0, 1.7, -3.2], [1.4, 1.2, 4], [1.6, 1.3, 4], 40], // Kader's house behind them
-    [43.6, 47.6, "amena", [2.7, 1.6, 1.9], [2.2, 1.55, 1.5], [0, 1.15, 0], [0, 1.2, 0], 32],   // wipes her eyes
-    [58.6, 63.6, "rahim", [0.3, 1.5, 3.4], [0.6, 2.2, 4.6], [-0.2, 1, -2], [-0.3, 1.1, -3], 42]  // they walk home
+    [0, 2.9, "rahim", [0.7, 4.1, 2.5], [0.4, 3.4, 2.4], [0, 0.9, -1], [0, 1, -1], 42],          // rear tracking
+    [11.2, 12.2, "amena", [3.1, 1.7, 2.4], [2.6, 1.6, 2.0], [0, 1.05, 0], [0, 1.15, 0], 34],   // her silence
+    [14.4, 15.4, "rahim", [-1.4, 1.8, -3.6], [-1.0, 1.7, -3.2], [1.4, 1.2, 4], [1.6, 1.3, 4], 40], // Kader's house behind them
+    [20.5, 21.5, "amena", [2.7, 1.6, 1.9], [2.2, 1.55, 1.5], [0, 1.15, 0], [0, 1.2, 0], 32],   // wipes her eyes
+    [29.3, 37, "rahim", [0.3, 1.5, 3.8], [0.6, 2.6, 6.4], [-0.2, 1, -2], [-0.3, 1.1, -3], 42]  // they walk home
   ], function (t, amb) {
-    var wipe = Utils.seg(t, 43.8, 44.8) * (1 - Utils.seg(t, 46.6, 47.6));
+    var wipe = Utils.seg(t, 20.6, 21.0) * (1 - Utils.seg(t, 21.1, 21.5));
     if (wipe > 0.01) {
       c4.amena.armR.sh.rotation.x = -0.75 * wipe;
       c4.amena.armR.el.rotation.x = -2.0 * wipe + Math.sin(amb * 5) * 0.08 * wipe;
       c4.amena.headInner.rotation.x += 0.22 * wipe;
     }
-    c4.amena.group.position.z -= 1.5 * Utils.seg(t, 59, 66); // she walks on ahead
+    c4.amena.group.position.z -= 1.5 * Utils.seg(t, 30, 35); // she walks on ahead
   });
 
   var flash = new THREE.DirectionalLight(0xcfe0ff, 0);
