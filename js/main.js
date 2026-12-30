@@ -10,7 +10,7 @@ var stage = document.getElementById("stage");
 var renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -93,6 +93,22 @@ var ICON_REPLAY = "M12 5V1.8L6.8 6 12 10.2V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-
 
 var mode = "scene"; // "scene" | "library"
 var tNow = 0, ambNow = 0, playing = false, started = false, ended = false;
+var lastTForPhys = 0;
+/* One deterministic film frame, callable from the offline renderer:
+   renderFilmFrame(t, amb, dt) — dt is the physics step (use 1/fps when capturing). */
+window.renderFilmFrame = function (t, amb, dt) {
+  var curScene = SCENES[mode].mod;
+  curScene.update(t, amb == null ? t : amb);
+  if (typeof Ambience !== "undefined") Ambience.update(amb == null ? t : amb, curScene.scene);
+  if (typeof Dust !== "undefined") Dust.update(dt || 1 / 24);
+  if (typeof CharPhysics !== "undefined") {
+    if (Math.abs(t - lastTForPhys) > 0.7) CharPhysics.reset(curScene.scene);
+    CharPhysics.step(dt || 1 / 24, curScene.scene);
+    lastTForPhys = t;
+  }
+  if (Cine && Cine.enabled && !new URLSearchParams(location.search).has("nopost")) Cine.render(curScene.scene, curScene.camera);
+  else renderer.render(curScene.scene, curScene.camera);
+};
 var wasPlaying = false;
 var lastSubKey = "";
 function refreshUI() {
@@ -264,6 +280,10 @@ renderer.domElement.addEventListener("click", function () {
 });
 
 resize();
+// sunlit outdoor sets get drifting motes (deterministic, pure function of the clock)
+if (typeof Ambience !== "undefined") {
+  [Scene01, Scene02, Scene03, Scene09, Scene10].forEach(function (sc) { Ambience.motes(sc.scene, { color: 0xffe2a8, count: 150 }); });
+}
 Scene01.update(0, 0);
 Scene02.update(0, 0);
 Scene03.update(0, 0);
@@ -286,7 +306,8 @@ function frame(ts) {
     if (mode === "library") {
       Voice.stopAll();
       LibraryScene.update(ambNow);
-      renderer.render(LibraryScene.scene, LibraryScene.camera);
+      if (Cine && Cine.enabled && !new URLSearchParams(location.search).has("nopost")) Cine.render(LibraryScene.scene, LibraryScene.camera);
+      else renderer.render(LibraryScene.scene, LibraryScene.camera);
     } else {
       if (playing) {
         tNow += dt;
@@ -294,9 +315,18 @@ function frame(ts) {
       }
       var curScene = SCENES[mode].mod;
       curScene.update(tNow, ambNow);
+      if (typeof Ambience !== "undefined") Ambience.update(ambNow, curScene.scene);
+      if (typeof Dust !== "undefined") Dust.update(dt);
+      // character physics (hair / skirt cloth): only the active scene's cast
+      if (typeof CharPhysics !== "undefined") {
+        if (Math.abs(tNow - lastTForPhys) > 0.7) CharPhysics.reset(curScene.scene);
+        CharPhysics.step(dt, curScene.scene);
+        lastTForPhys = tNow;
+      }
       Voice.sync(tNow, playing && started && !ended, SUBS);
       refreshUI();
-      renderer.render(curScene.scene, curScene.camera);
+      if (Cine && Cine.enabled && !new URLSearchParams(location.search).has("nopost")) Cine.render(curScene.scene, curScene.camera);
+      else renderer.render(curScene.scene, curScene.camera);
     }
   } catch (err) {
     if (!errorShown) { errorShown = true; showErr(err && err.message ? err.message : String(err)); }

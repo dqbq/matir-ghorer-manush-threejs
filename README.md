@@ -23,6 +23,11 @@ js/pose.js                  Pose API (idle/walk/talk/seated/stir/...)
 js/scene01.js               Scene01 — composition + timeline only
 js/library.js               LibraryScene — every component on its own
 js/main.js                  Player UI + main loop
+js/rig2.js                  Rig2 — 3D two-bone IK (legs/arms), foot roll, spine bends
+js/physics2.js              CharPhysics — hair chains + skirt cloth (verlet)
+js/cine2.js                 Cine — HDR bloom + filmic grade post chain
+js/ambience.js              Ambience — drifting motes for outdoor sets
+js/dust.js                  Dust — footstep puffs
 ```
 
 Serve over HTTP (GitHub Pages or any static server); opening via `file://` also works since scripts are plain, not modules.
@@ -34,6 +39,23 @@ Serve over HTTP (GitHub Pages or any static server); opening via `file://` also 
 - Rahim's longer Scene 02 road approach now keeps a continuous gait for the full journey and eases into a stop at the gate.
 - Both scenes open with a short, readable Bengali story hook before the film title card. The hook copy is scene-specific and disappears before dialogue subtitles begin.
 
+
+## Character face, ambience and detail pass (2026-12-30, part 2)
+
+- **Faces** — the painted eyes are redrawn: soft eye-white gradient, iris with a dark limbal ring and warm centre, twin highlights, an ambient shadow under the upper lid and a faint lower-lid crease; spectacle wearers get smaller eyes with thin rims so the 3D frames no longer double up; closed mouths get a lower-lip highlight.
+- **Ambience (`js/ambience.js`)** — drifting dust motes / pollen in the sunlit outdoor sets (Scenes 1, 2, 3, 9, 10), a pure function of the clock so renders stay reproducible.
+- **Footstep dust (`js/dust.js`)** — a soft puff each time a walking foot plants.
+- **Idle life** — standing characters now shift their weight slowly from one leg to the other.
+- **Soft shadows** — the renderer uses PCF soft shadow filtering.
+- Fixed the skirt hem ribbon: it now wraps the hem edge in the character's own space (it previously could land on the ground) and has proper normals.
+
+## Premium rig, physics and cinematic pass (2026-12-30)
+
+- **Rig2 (`js/rig2.js`)** — full 3D two-bone IK with pole directions: legs solve in world space (knees bend forward, ankles land exactly on their targets, soles stay flat with heel-strike / toe-off roll), arms get pole-controlled elbows, and a spine helper distributes bends over torso + head. `Pose.walk` now drives both legs through this IK (foot-planting gait, no sliding), and `Pose.reach` delegates to the new arm IK, so every scene's hand-target poses get better elbows.
+- **CharPhysics (`js/physics2.js`)** — verlet simulations stepped with the scene: Mitu's braid is re-driven by a rope with shape memory, the women get small hair wisps, the grey beard tip sways, and every skirt hem (sari, dress, lungi, panjabi) is a cloth tube pinned to the pleated rigid skirt — it swings with the walk, collides with legs / body / ground, and carries the gold hem ribbon. Scrub-tolerant (settles in ~0.3 s; scene switches reset it).
+- **Cartoon polish** — ink outlines now scale with each part's size (fine fingers, bolder torsos and props) instead of one fixed offset.
+- **Cine (`js/cine2.js`)** — HDR render target + restrained bloom (lamps, stove flames, sky) + filmic final pass (ACES, gentle saturation/contrast grade, warm lift, vignette, fine grain). `?nopost` falls back to the plain renderer.
+- **Offline rendering** — `window.renderFilmFrame(t, amb, dt)` renders one complete frame (scene update + physics step + post); `tools/render_frames.py` and the GitHub Actions workflow use it, so exported frames match the player exactly.
 
 ## Cinematic / animation quality pass (2026-12-29)
 

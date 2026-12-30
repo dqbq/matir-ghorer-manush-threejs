@@ -1,11 +1,20 @@
 "use strict";
 /* Cartoon pass for both sets, extra Scene 02 dressing, Scene 02 shot list */
 (function () {
-  var made = new Map();
-  var ink = new THREE.MeshBasicMaterial({ color: 0x3a1f12, side: THREE.BackSide });
-  ink.onBeforeCompile = function (s) {
-    s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = position + normalize(normal) * 0.014;");
-  };
+  var made = new Map(), inkCache = {};
+  function inkFor(r) { // prop outline width follows size: houses bold, pots fine
+    var w = Math.max(0.006, Math.min(0.024, r * 0.028));
+    var key = Math.round(w * 1000);
+    if (!inkCache[key]) {
+      var m = new THREE.MeshBasicMaterial({ color: 0x3a1f12, side: THREE.BackSide });
+      m.onBeforeCompile = function (s) {
+        s.vertexShader = s.vertexShader.replace("#include <begin_vertex>",
+          "vec3 transformed = position + normalize(normal) * " + (key / 1000).toFixed(3) + ";");
+      };
+      inkCache[key] = m;
+    }
+    return inkCache[key];
+  }
   function toon(m) {
     if (!made.has(m)) {
       var t = new THREE.MeshToonMaterial({ color: m.color.clone().offsetHSL(0, 0.09, 0.025), map: m.map, gradientMap: Style.grad,
@@ -24,7 +33,7 @@
       o.geometry.computeBoundingSphere();
       var r = o.geometry.boundingSphere.radius, type = o.geometry.type;
       if (!o.isInstancedMesh && o.castShadow && !o.material.transparent && o.material.side !== THREE.DoubleSide &&
-          r > 0.09 && r < 3 && !/Plane|Circle|Box|Lathe/.test(type)) o.add(new THREE.Mesh(o.geometry, ink));
+          r > 0.09 && r < 3 && !/Plane|Circle|Box|Lathe/.test(type)) o.add(new THREE.Mesh(o.geometry, inkFor(r)));
     });
   }
 

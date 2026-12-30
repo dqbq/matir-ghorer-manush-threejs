@@ -214,20 +214,34 @@ var CharacterTemplate = (function () {
       c.skirt = sg;
       return sg;
     }
-    function flareSkirt(parent, topY, hemY, topR, hemR, material) {
+    function flareSkirt(parent, topY, hemY, topR, hemR, material, cloth) {
       var pts = [];
       var steps = 6;
+      var cutY = cloth ? cloth.cutY : hemY;
       for (var i = 0; i <= steps; i++) {
         var u = i / steps;
         var r = hemR + (topR - hemR) * Math.pow(u, 1.35);
         pts.push(new THREE.Vector2(Math.max(0.001, r), hemY + (topY - hemY) * u));
       }
+      if (cloth) { // the lower part of the lathe is replaced by CharPhysics cloth
+        pts = pts.filter(function (q) { return q.y >= cutY; });
+        pts.unshift(new THREE.Vector2(Math.max(0.001, rAt(cutY)), cutY));
+      }
+      function rAt(y) { var u2 = (y - hemY) / (topY - hemY); return hemR + (topR - hemR) * Math.pow(u2, 1.35); }
       var mesh = new THREE.Mesh(new THREE.LatheGeometry(pts, 112),
         new THREE.MeshStandardMaterial({ map: material.map || null, color: material.color, roughness: 0.9, side: THREE.DoubleSide, emissive: material.emissive, emissiveIntensity: 0.06 }));
       mesh.scale.set(1.06, 1, 0.92);
       mesh.castShadow = true;
       parent.add(mesh);
+      if (cloth) c._clothPlan = makePlan(cloth.cutY, hemY, topY, topR, hemR, material, { ex: 1.06, ez: 0.92, amp: cloth.amp, waves: cloth.waves, low: -0.9, hide: cloth.hide || [] });
       return mesh;
+    }
+    // rows for the cloth: ring[0] pins to the cut ring, the last row reaches the hem
+    function makePlan(cutY, hemY, topY, topR, hemR, material, o) {
+      var rows = 4, ring = [], dy = (cutY - hemY) / (rows - 1);
+      function rAt(y) { var u2 = clamp((y - hemY) / (topY - hemY), 0, 1); return hemR + (topR - hemR) * Math.pow(u2, 1.35); }
+      for (var i = 0; i < rows; i++) { var y = cutY - dy * i; ring.push({ r: rAt(y), y: y }); }
+      return { rows: rows, cols: 22, ring: ring, material: material, ex: o.ex, ez: o.ez, amp: o.amp, waves: o.waves, low: o.low, hide: o.hide };
     }
     function skirtFolds(parent, topY, hemY, topR, hemR, color, count) {
       return; // replaced by real pleats in polish.js
@@ -252,18 +266,22 @@ var CharacterTemplate = (function () {
       var skirtTex = isSari
         ? patternTex("sari", hexCss(cfg.bottomColor), "rgba(242,193,78,.95)", "rgba(255,240,200,.9)")
         : patternTex("dots", hexCss(cfg.bottomColor), "rgba(255,233,189,.95)", "rgba(255,255,255,.8)");
-      flareSkirt(sg, 0, hemY, 0.205, hemR, clothMat(cfg.bottomColor, skirtTex));
+      var hemDeco = [];
+      flareSkirt(sg, 0, hemY, 0.205, hemR, clothMat(cfg.bottomColor, skirtTex),
+        { cutY: hemY + (isSari ? 0.415 : 0.34), amp: isSari ? 0.085 : 0.085, waves: 14, hide: hemDeco });
       skirtFolds(sg, -0.04, hemY + 0.05, 0.21, hemR, cfg.bottomColor, isSari ? 14 : 12);
       var hemBand = cyl(sg, hemR * 0.985, hemR * 1.005, isSari ? 0.085 : 0.06,
         clothMat(cfg.hemColor || 0xf2c14e), 0, hemY + 0.045, 0, 0, 0, 0, true);
       hemBand.scale.set(1.06, 1, 0.92);
+      hemDeco.push(hemBand);
       var hem = tor(sg, hemR, 0.020, mat(cfg.hemColor || 0xf2c14e, 0.5, 0.35), 0, hemY + 0.012, 0, Math.PI / 2);
       hem.scale.set(1.06, 0.92, 1);
+      hemDeco.push(hem);
       c.hem = hem;
       if (!isSari) {
         for (var sc = 0; sc < 16; sc++) { // scalloped dress hem
           var sa = (sc / 16) * Math.PI * 2;
-          sph(sg, 0.030, clothMat(cfg.hemColor || 0xffe9bd), Math.cos(sa) * hemR * 1.06, hemY + 0.005, Math.sin(sa) * hemR * 0.92, 1, 0.72, 1);
+          hemDeco.push(sph(sg, 0.030, clothMat(cfg.hemColor || 0xffe9bd), Math.cos(sa) * hemR * 1.06, hemY + 0.005, Math.sin(sa) * hemR * 0.92, 1, 0.72, 1));
         }
         tor(torso, 0.185, 0.030, clothMat(0xffe9bd), 0, 0.045, 0, Math.PI / 2).scale.set(1.12, 0.86, 1); // waist sash
         sph(torso, 0.045, clothMat(0xffe9bd), 0, 0.05, -0.20, 1.5, 0.8, 0.6); // back bow
@@ -290,8 +308,10 @@ var CharacterTemplate = (function () {
       var lg = skirtGroup(0.94);
       var lungiTex = Textures.checked(cfg.lungiBase || "#3f7a4e", cfg.lungiLine || "#2c5a38", 32);
       var lungiMat = new THREE.MeshStandardMaterial({ map: lungiTex, roughness: 0.95, side: THREE.DoubleSide });
-      var lungi = cyl(lg, 0.228 * build, 0.272 * build, 0.62, lungiMat, 0, -0.32, 0, 0, 0, 0, true, true);
+      var lungiCut = -0.30;
+      var lungi = cyl(lg, 0.228 * build, 0.252 * build, -lungiCut - 0.01, lungiMat, 0, (-0.01 + lungiCut) / 2, 0, 0, 0, 0, true, true);
       lungi.scale.set(1.08, 1, 0.9);
+
       skirtFolds(lg, -0.05, -0.60, 0.235 * build, 0.272 * build, cfg.bottomColor, 10);
       var waistFold = tor(lg, 0.232 * build, 0.032, lungiMat, 0, -0.015, 0, Math.PI / 2);
       waistFold.scale.set(1.08, 0.9, 1);
@@ -300,15 +320,23 @@ var CharacterTemplate = (function () {
       var lungiHem = tor(lg, 0.272 * build, 0.016, clothMat(shade(cfg.bottomColor, 0.78).getHex()), 0, -0.625, 0, Math.PI / 2);
       lungiHem.scale.set(1.08, 0.9, 1);
       c.hem = lungiHem;
+      (function () { // cloth plan for the swinging part of the lungi
+        var rows = 4, ring = [], span = -0.01 - (-0.625), dy = (lungiCut - (-0.625)) / (rows - 1);
+        for (var i = 0; i < rows; i++) { var y = lungiCut - dy * i; var t = clamp((-0.01 - y) / span, 0, 1); ring.push({ r: lerp(0.248, 0.272, t) * build, y: y }); }
+        c._clothPlan = { rows: rows, cols: 22, ring: ring, material: lungiMat, ex: 1.08, ez: 0.9, amp: 0.04, waves: 9, low: -0.9, hide: [lungiHem] };
+      })();
       addShirtDetails(torso, cfg, topMat);
     } else if (cfg.outfit === "panjabi") {
       var pg = skirtGroup(1.16);
-      flareSkirt(pg, 0, -0.92, 0.245 * build, 0.325 * build, topMat);
+      var pHemBand, pHem;
+      flareSkirt(pg, 0, -0.92, 0.245 * build, 0.325 * build, topMat,
+        { cutY: -0.505, amp: 0.04, waves: 9, hide: [] });
       skirtFolds(pg, -0.10, -0.88, 0.26 * build, 0.325 * build, cfg.topColor, 12);
-      var pHemBand = cyl(pg, 0.318 * build, 0.328 * build, 0.075, clothMat(cfg.hemColor || 0xc9a24e), 0, -0.885, 0, 0, 0, 0, true);
+      pHemBand = cyl(pg, 0.318 * build, 0.328 * build, 0.075, clothMat(cfg.hemColor || 0xc9a24e), 0, -0.885, 0, 0, 0, 0, true);
       pHemBand.scale.set(1.06, 1, 0.92);
-      var pHem = tor(pg, 0.325 * build, 0.017, mat(cfg.hemColor || 0xc9a24e, 0.55, 0.3), 0, -0.92, 0, Math.PI / 2);
+      pHem = tor(pg, 0.325 * build, 0.017, mat(cfg.hemColor || 0xc9a24e, 0.55, 0.3), 0, -0.92, 0, Math.PI / 2);
       pHem.scale.set(1.06, 0.92, 1);
+      c._clothPlan.hide.push(pHemBand, pHem);
       c.hem = pHem;
       tor(torso, 0.098, 0.030, clothMat(cfg.hemColor || 0xc9a24e), 0, 0.575, 0, Math.PI / 2); // collar band
       box(torso, 0.085, 0.46, 0.022, clothMat(shade(cfg.topColor, 0.92).getHex()), 0, 0.34, 0.185 * build, 0.04); // placket
@@ -697,6 +725,7 @@ var CharacterTemplate = (function () {
     Polish.apply(c);
     Style.apply(c);
     Face.attach(c);
+    CharPhysics.attach(c);
     return c;
   }
   return { create: create };

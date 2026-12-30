@@ -3,10 +3,20 @@
 var Style = (function () {
   var grad = new THREE.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, THREE.RedFormat);
   grad.needsUpdate = true;
-  var ink = new THREE.MeshBasicMaterial({ color: 0x2a150c, side: THREE.BackSide });
-  ink.onBeforeCompile = function (s) {
-    s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = position + normalize(normal) * 0.0055;");
-  };
+  var inkCache = {};
+  function inkFor(r) { // outline width follows the part's size (fine fingers, bolder torso)
+    var w = Math.max(0.0038, Math.min(0.013, r * 0.052));
+    var key = Math.round(w * 1000);
+    if (!inkCache[key]) {
+      var m = new THREE.MeshBasicMaterial({ color: 0x2a150c, side: THREE.BackSide });
+      m.onBeforeCompile = function (s) {
+        s.vertexShader = s.vertexShader.replace("#include <begin_vertex>",
+          "vec3 transformed = position + normalize(normal) * " + (key / 1000).toFixed(3) + ";");
+      };
+      inkCache[key] = m;
+    }
+    return inkCache[key];
+  }
   function toon(m) {
     return new THREE.MeshToonMaterial({ color: m.color, map: m.map, gradientMap: grad, side: m.side,
       transparent: m.transparent, opacity: m.opacity, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity * 0.5 });
@@ -16,7 +26,10 @@ var Style = (function () {
     c.group.traverse(function (o) { if (o.isMesh && o.material.isMeshStandardMaterial) meshes.push(o); });
     meshes.forEach(function (o) {
       o.material = toon(o.material);
-      if (o.castShadow && o.material.side !== THREE.DoubleSide && o.material.color.getHex() !== hair) o.add(new THREE.Mesh(o.geometry, ink));
+      if (o.castShadow && o.material.side !== THREE.DoubleSide && o.material.color.getHex() !== hair) {
+        o.geometry.computeBoundingSphere();
+        o.add(new THREE.Mesh(o.geometry, inkFor(o.geometry.boundingSphere.radius)));
+      }
     });
   }
   return { apply: apply, grad: grad };
@@ -38,23 +51,45 @@ var Face = (function () {
   }
   function drawEyes(s, r, o) {
     var g = s.g; g.clearRect(0, 0, 512, 304);
+    var rimW = o.glasses ? 5.5 : (o.female ? 10 : 8);
     [-1, 1].forEach(function (sd) {
-      var x = 256 + sd * 122, y = 184, rx = 69, ry = o.big ? 59 : 51;
+      var x = 256 + sd * 122, y = 184;
+      // spectacle wearers: the eye sits inside the 3D frame, so draw it a little smaller
+      var rx = o.glasses ? 61 : 69, ry = o.big ? (o.glasses ? 47 : 59) : (o.glasses ? 44 : 51);
       var lid = y - ry + 2 * ry * Math.min(1, r.blink + Math.max(0, -r.mood) * 0.22);
       g.save();
       g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.clip();
-      g.fillStyle = "#fffaf2"; g.fillRect(x - rx, y - ry, 2 * rx, 2 * ry);
+      // eye white: soft vertical gradient, brightest just above the lower lid
+      var wg = g.createLinearGradient(0, y - ry, 0, y + ry);
+      wg.addColorStop(0, "#e6d6c4"); wg.addColorStop(0.45, "#fff9f0"); wg.addColorStop(1, "#fffdf8");
+      g.fillStyle = wg; g.fillRect(x - rx, y - ry, 2 * rx, 2 * ry);
       var ix = x + r.lx * 20, iy = y + 4 - r.ly * 14;
-      oval(g, ix, iy, 33, 36, "#5a3218"); oval(g, ix, iy, 19, 22, "#140a05");
-      oval(g, ix + 11, iy - 13, 10, 10, "#fff"); oval(g, ix - 12, iy + 14, 4, 4, "#fff");
+      // iris: dark limbal ring, warm centre, black pupil
+      var ig = g.createRadialGradient(ix - 3, iy - 4, 3, ix, iy, 36);
+      ig.addColorStop(0, "#6b3f1f"); ig.addColorStop(0.5, "#4b2a13"); ig.addColorStop(0.86, "#2a1408"); ig.addColorStop(1, "#150a04");
+      oval(g, ix, iy, 33, 36, ig);
+      oval(g, ix, iy, 19, 22, "#0d0603");
+      // highlights: one broad, one pin-point
+      oval(g, ix + 12, iy - 14, 11, 11, "rgba(255,255,255,0.95)");
+      oval(g, ix - 12, iy + 14, 4.5, 4.5, "rgba(255,255,255,0.75)");
+      // ambient shadow under the upper lid
+      var sg = g.createLinearGradient(0, y - ry, 0, y - ry * 0.15);
+      sg.addColorStop(0, "rgba(80,45,28,0.45)"); sg.addColorStop(1, "rgba(80,45,28,0)");
+      g.fillStyle = sg; g.fillRect(x - rx, y - ry, 2 * rx, ry * 0.9);
+      // closing lid fills with skin
       g.fillStyle = o.skin; g.beginPath(); g.moveTo(x - rx, y - ry - 2); g.lineTo(x + rx, y - ry - 2); g.lineTo(x + rx, lid);
       g.quadraticCurveTo(x, lid + 22, x - rx, lid); g.fill();
       g.restore();
       var edge = Math.max(lid, y - ry * 0.55);
-      curve(g, [x - rx, edge + 4], [x, (1 - r.blink) * (y - 1.45 * ry) + r.blink * (edge + 24)], [x + rx, edge + 4], o.female ? 15 : 11, "#24120a");
-      if (o.female) curve(g, [x + sd * rx, edge + 4], [x + sd * (rx + 14), edge - 2], [x + sd * (rx + 20), edge - 16], 9, "#24120a");
+      curve(g, [x - rx, edge + 4], [x, (1 - r.blink) * (y - 1.45 * ry) + r.blink * (edge + 24)], [x + rx, edge + 4], rimW, "#24120a");
+      if (o.female && !o.glasses) curve(g, [x + sd * rx, edge + 4], [x + sd * (rx + 14), edge - 2], [x + sd * (rx + 20), edge - 16], 8, "#24120a");
+      // lower lid: a faint warm crease
+      curve(g, [x - rx * 0.7, y + ry * 0.9], [x, y + ry * 1.02], [x + rx * 0.7, y + ry * 0.9], 3, "rgba(120,70,45,0.32)");
+      // brow: tapered, mood-driven
       var by = 80 - r.mood * 14, inner = Math.max(0, -r.mood) * 30;
-      curve(g, [x - sd * 56, by + 8 - inner], [x, by - 18], [x + sd * 62, by + 10 + inner * 0.4], o.female ? 13 : 20, o.brow);
+      var bw = o.female ? 12 : 18;
+      curve(g, [x - sd * 56, by + 8 - inner], [x, by - 18], [x + sd * 62, by + 10 + inner * 0.4], bw, o.brow);
+      curve(g, [x - sd * 40, by + 5 - inner], [x + sd * 6, by - 12], [x + sd * 46, by + 6 + inner * 0.3], bw * 0.45, o.browSoft || o.brow);
     });
   }
   function drawMouth(s, r, o) {
@@ -63,6 +98,7 @@ var Face = (function () {
     if (r.open < 0.07) {
       curve(g, [x - w, y - smile * 0.5], [x, y + smile + 6], [x + w, y - smile * 0.5], 10, "#5a211b");
       curve(g, [x - w * 0.5, y + 17 + smile * 0.3], [x, y + 25 + smile * 0.5], [x + w * 0.5, y + 17 + smile * 0.3], 9, o.lip);
+      curve(g, [x - w * 0.22, y + 21 + smile * 0.4], [x, y + 24 + smile * 0.5], [x + w * 0.22, y + 21 + smile * 0.4], 3, "rgba(255,235,225,0.55)");
       return;
     }
     function shape() {
@@ -77,8 +113,8 @@ var Face = (function () {
   }
   function attach(c) {
     var cfg = c.cfg, female = cfg.outfit === "sari" || cfg.outfit === "dress", child = cfg.height < 0.85, beard = cfg.beard || cfg.greyBeard;
-    var o = { female: female, big: female || child, skin: css(cfg.skin), lip: female ? "#c04452" : "#9a5446",
-      brow: cfg.hair === "grey" || cfg.greyBeard ? "#b9b4ac" : "#24120a" };
+    var o = { female: female, big: female || child, glasses: !!cfg.glasses, skin: css(cfg.skin), lip: female ? "#c04452" : "#9a5446",
+      brow: cfg.hair === "grey" || cfg.greyBeard ? "#b9b4ac" : "#24120a", browSoft: cfg.hair === "grey" || cfg.greyBeard ? "#d6d2ca" : "#4a2c1c" };
     c.eyes.forEach(function (e) { e.g.visible = false; });
     c.brows.forEach(function (b) { b.visible = false; });
     c.mouth.visible = false;

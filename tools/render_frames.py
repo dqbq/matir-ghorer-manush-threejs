@@ -24,8 +24,8 @@ with sync_playwright() as p:
     for i in range(int(start*fps), int(end*fps)):
         t = i/fps
         page.evaluate(
-            f'(t)=>{{tNow=t;ambNow=t;ended=false;{mod}.update(t,t);refreshUI();'
-            f'renderer.render({mod}.scene,{mod}.camera);}}', t)
+            f'(t)=>{{tNow=t;ambNow=t;ended=false;refreshUI();'
+            f'window.renderFilmFrame ? renderFilmFrame(t, t, 1/{fps}) : renderer.render({mod}.scene,{mod}.camera);}}', t)
         stage.screenshot(path=f'{out}/f{i:04d}.jpg', type='jpeg', quality=90)
     print('scene', scene, 'shard', start, end, 'in', round(time.time()-t0, 1), 's')
     b.close()

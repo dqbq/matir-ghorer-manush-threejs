@@ -12,8 +12,10 @@ var Pose = {
     hip.userData.knee.rotation.x = k;
     hip.userData.foot.rotation.x = -(t + k);
   },
-  // arm IK, blended over the current FK pose by weight w (0..1)
-  reach: function (c, side, worldTarget, w) {
+  // arm IK, blended over the current FK pose by weight w (0..1).
+  // Delegates to Rig2.armIK (pole-controlled elbow, out-and-back) when available.
+  reach: function (c, side, worldTarget, w, poleWorld) {
+    if (typeof Rig2 !== "undefined") return Rig2.armIK(c, side, worldTarget, w, poleWorld);
     var arm = side === "L" ? c.armL : c.armR, a = 0.40, b = 0.335;
     c.group.updateMatrixWorld(true);
     var t = arm.sh.parent.worldToLocal(worldTarget.clone()).sub(arm.sh.position);
@@ -40,12 +42,16 @@ var Pose = {
   },
   // relaxed standing arms + gentle sway, braid/drape micro-sway
   idle: function (c, amb, ph) {
+    c._seated = false;
     c.armL.sh.rotation.set(Math.sin(amb * 1.5 + ph) * 0.045, 0, -0.11);
     c.armR.sh.rotation.set(Math.sin(amb * 1.5 + ph + 0.6) * 0.045, 0, 0.11);
     c.armL.el.rotation.x = -0.22 + Math.sin(amb * 1.3 + ph) * 0.03;
     c.armR.el.rotation.x = -0.22 + Math.cos(amb * 1.3 + ph) * 0.03;
     [c.legL, c.legR].forEach(function (l) { l.rotation.x = l.userData.knee.rotation.x = l.userData.foot.rotation.x = 0; });
     if (c.skirt) { c.skirt.rotation.z = Math.sin(amb * 1.1 + ph) * 0.008; c.skirt.rotation.x = Math.cos(amb * 0.9 + ph) * 0.006; }
+    // slow weight shift from one leg to the other (set, not accumulated)
+    c.torso.rotation.z = Math.sin(amb * 0.47 + ph) * 0.014;
+    c.torso.rotation.y = Math.sin(amb * 0.31 + ph * 1.3) * 0.02;
     c._walking = false;
     if (c.braid) { c.braid.rotation.z = Math.sin(amb * 1.6 + ph) * 0.05; c.braid.rotation.x = Math.sin(amb * 1.2 + ph) * 0.03; }
   },
@@ -63,16 +69,39 @@ var Pose = {
   walk: function (c, phase, amt, opts) {
     opts = opts || {};
     c._walking = amt > 0.05;
+    c._seated = false;
     var s = Math.sin(phase) * amt;
     var ease = Math.sin(phase - 0.35) * amt; // arms lag the legs slightly
     var p = phase / (Math.PI * 2);
     var bob = -(0.015 + 0.02 * Math.pow(Math.sin(phase), 2)) * amt;
-    [[c.legL, 0.75], [c.legR, 0.25]].forEach(function (leg) {
-      var q = (((p + leg[1]) % 1) + 1) % 1, sw = (q - 0.5) * 2; // q < 0.5 = stance
-      var z = q < 0.5 ? 0.9 * (0.25 - q) : 0.9 * (-0.25 + 0.5 * sw * sw * (3 - 2 * sw));
-      var lift = q < 0.5 ? 0 : Math.sin(Math.PI * sw) * 0.11;
-      Pose.legIK(leg[0], -0.885 - bob + lift * amt, z * amt);
-    });
+    var stride = 0.45, hipH = 0.92, ankH = -0.885;
+    if (Pose.use3DIK !== false && typeof Rig2 !== "undefined") {
+      // premium gait: 3D two-bone IK, feet plant on the ground, heel-toe roll
+      c.group.updateMatrixWorld(true);
+      if (!Pose._ank) { Pose._ank = new THREE.Vector3(); Pose._gv2 = new THREE.Vector3(); Pose._gv3 = new THREE.Vector3(); Pose._gq = new THREE.Quaternion(); }
+      c.group.getWorldQuaternion(Pose._gq);
+      var gpos = Pose._gv3.setFromMatrixPosition(c.group.matrixWorld), gscale = c.group.scale.y;
+      [[c.legL, 0.75, "L", -1], [c.legR, 0.25, "R", 1]].forEach(function (leg) {
+        var ft = Rig2.footTarget(p + leg[1], amt, stride, 0.11);
+        var side = leg[3], build = c.cfg.build || 1;
+        // ankle target in the group's local frame: hip height + hip-relative ankle drop, then to world
+        Pose._ank.set(side * 0.115 * build, hipH + ankH - bob + ft.y, ft.z)
+          .multiplyScalar(gscale).applyQuaternion(Pose._gq).add(gpos);
+        var poleW = Pose._gv2.set(side * 0.16, 0, 1.35).applyQuaternion(Pose._gq).add(gpos);
+        Rig2.legIK3D(c, leg[2], Pose._ank, { poleWorld: poleW, pitch: ft.roll, yaw: 0 });
+        // footstep dust when this foot plants (end of swing -> start of stance)
+        var qNow = ((p + leg[1]) % 1 + 1) % 1, lastQ = c._stepQ ? c._stepQ[side] : null;
+        if (lastQ != null && lastQ > 0.9 && qNow < 0.2 && amt > 0.55 && typeof Dust !== "undefined") Dust.spawn(Pose._ank, 0.24 * gscale, Dust.sceneOf(c));
+        (c._stepQ || (c._stepQ = {}))[side] = qNow;
+      });
+    } else {
+      [[c.legL, 0.75], [c.legR, 0.25]].forEach(function (leg) {
+        var q = (((p + leg[1]) % 1) + 1) % 1, sw = (q - 0.5) * 2; // q < 0.5 = stance
+        var z = q < 0.5 ? 0.9 * (0.25 - q) : 0.9 * (-0.25 + 0.5 * sw * sw * (3 - 2 * sw));
+        var lift = q < 0.5 ? 0 : Math.sin(Math.PI * sw) * 0.11;
+        Pose.legIK(leg[0], -0.885 - bob + lift * amt, z * amt);
+      });
+    }
     if (!opts.holdPlate) c.armL.sh.rotation.x = ease * 0.48;
     c.armR.sh.rotation.x = -ease * 0.48;
     c.armR.el.rotation.x = -0.3 - Math.max(0, -ease) * 0.38;
@@ -139,6 +168,7 @@ var Pose = {
   },
   // seated on the ground (legs tucked under skirt, torso lowered by caller)
   seated: function (c) {
+    c._seated = true;
     c.legL.visible = false;
     c.legR.visible = false;
     if (c.skirt) { c.skirt.scale.set(1.26, 0.60, 1.26); c.skirt.position.y = 0.56; c.skirt.rotation.set(0, 0, 0); }
