@@ -163,6 +163,7 @@ var CharPhysics = (function () {
         var wisp = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, Math.max(0.05, len * 0.62), 4, 8), wispMat);
         wisp.userData._len = len;
         wisp.castShadow = true;
+        wisp.visible = false; // the strand swung across the face in close-ups
         c.headInner.add(wisp);
         var ch2 = new Chain(4, 0.055 * scale, 0.10);
         ch2.anchorObj = c.headInner; ch2.anchorLocal = [sd * 0.138, 0.255, -0.115];
