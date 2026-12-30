@@ -5,7 +5,7 @@
    Mitu asks her question, Rahim kneels to her level, and they walk
    on toward the mud house's warm window. 75s. */
 var Scene04 = (function () {
-  var DURATION = 75;
+  var DURATION = 48;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x2c3350, 20, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 240);
@@ -211,13 +211,13 @@ var Scene04 = (function () {
 
   /* ---- dialogue / subtitles ---- */
   var SUBS = [
-    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আমরা কি গরিব বলে আমাদের খেতে দিল না?", a: 12, b: 16, sp: "mitu" },
-    { who: "রহিম", color: "#ffd27f", text: "মা, টাকা কম থাকলেও মানুষের সম্মান কম হয় না।", a: 18, b: 24, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "ও শুধু খেতে চেয়েছিল...", a: 28, b: 32, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "আমি জানি। কিন্তু অপমানের খাবারের চেয়ে না খেয়ে ফেরা ভালো।", a: 36, b: 43, sp: "rahim" },
-    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আমি বড় হয়ে তোমাকে অনেক খাবার কিনে দেব।", a: 48, b: 52, sp: "mitu" },
-    { who: "রহিম", color: "#ffd27f", text: "তুই মানুষ হ মা, সেটাই আমার সবচেয়ে বড় পাওয়া।", a: 54, b: 58, sp: "rahim" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন মিতু বুঝেছিল, গরিব হওয়া অপরাধ নয়।", a: 64, b: 70, sp: "narrator" }
+    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আমরা কি গরিব বলে আমাদের খেতে দিল না?", a: 3.85, b: 6.65, sp: "mitu" },
+    { who: "রহিম", color: "#ffd27f", text: "মা, টাকা কম থাকলেও মানুষের সম্মান কম হয় না।", a: 8.06, b: 12.26, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "ও শুধু খেতে চেয়েছিল...", a: 15.07, b: 17.87, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "আমি জানি। কিন্তু অপমানের খাবারের চেয়ে না খেয়ে ফেরা ভালো।", a: 20.68, b: 25.58, sp: "rahim" },
+    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আমি বড় হয়ে তোমাকে অনেক খাবার কিনে দেব।", a: 29.09, b: 31.89, sp: "mitu" },
+    { who: "রহিম", color: "#ffd27f", text: "তুই মানুষ হ মা, সেটাই আমার সবচেয়ে বড় পাওয়া।", a: 33.29, b: 36.09, sp: "rahim" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন মিতু বুঝেছিল, গরিব হওয়া অপরাধ নয়।", a: 42.13, b: 45.33, sp: "narrator" }
   ];
 
   /* ---- movement: out of the gate, stop on the road, walk home ---- */
@@ -278,10 +278,17 @@ var Scene04 = (function () {
   }
 
   /* ---- timeline ---- */
-  function update(t, amb) {
+  var SUBS_OLD = [[12,16,"mitu"],[18,24,"rahim"],[28,32,"amena"],[36,43,"rahim"],[48,52,"mitu"],[54,58,"rahim"],[64,70,"narrator"]];
+  function mapT(t) { // tight cut: no dead gaps, 75s story in 48s
+    if (t < 3.5) return t * (11.5 / 3.5);
+    if (t < 37.5) return 11.5 + (t - 3.5) * (48.5 / 34);
+    return 60 + (t - 37.5) * (15 / 10.5);
+  }
+  function update(tRaw, amb) {
+    var t = mapT(Math.min(tRaw, DURATION));
     var speakerNow = null;
-    for (var si = 0; si < SUBS.length; si++) {
-      if (t >= SUBS[si].a && t <= SUBS[si].b) { speakerNow = SUBS[si].sp; break; }
+    for (var si = 0; si < SUBS_OLD.length; si++) {
+      if (t >= SUBS_OLD[si][0] && t <= SUBS_OLD[si][1]) { speakerNow = SUBS_OLD[si][2]; break; }
     }
     var u = roadU(t);
     var centre = roadCurve.getPointAt(u);
@@ -368,9 +375,9 @@ var Scene04 = (function () {
     Pose.face(amena, amb, 5.2, 0.35, -0.15, -0.6 + warm * 0.8);
     Pose.face(rahim, amb, 4.0, 0.4, -0.1, -0.55 + warm * 1.05);
 
-    SUBS.forEach(function (sub) {
-      if (t >= sub.a && t <= sub.b && sub.sp !== "narrator") {
-        Pose.viseme({ mitu: mitu, rahim: rahim, amena: amena }[sub.sp], sub, t);
+    SUBS_OLD.forEach(function (sub) {
+      if (t >= sub[0] && t <= sub[1] && sub[2] !== "narrator") {
+        Pose.viseme({ mitu: mitu, rahim: rahim, amena: amena }[sub[2]], { a: sub[0], b: sub[1] }, t);
       }
     });
 
