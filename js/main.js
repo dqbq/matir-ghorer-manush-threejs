@@ -72,11 +72,11 @@ var SCENES = {
   scene6: { mod: Scene06, label: "দৃশ্য ৬", title: "দৃশ্য ৬ — পাশে মানুষ",
             cap: "পাশে মানুষ · প্রায় ৪৩ সেকেন্ড", voice: "audio/scene06-full.mp3" },
   scene7: { mod: Scene07, label: "দৃশ্য ৭", title: "দৃশ্য ৭ — কাদেরের কাছে সাহায্য",
-            cap: "কাদেরের কাছে সাহায্য · প্রায় ৩৪ সেকেন্ড", voice: "audio/scene07-full.mp3" },
+            cap: "কাদেরের কাছে সাহায্য · প্রায় ৪২ সেকেন্ড", voice: "audio/scene07-full.mp3" },
   scene8: { mod: Scene08, label: "দৃশ্য ৮", title: "দৃশ্য ৮ — ছেলের সিদ্ধান্ত",
-            cap: "ছেলের সিদ্ধান্ত · প্রায় ৩৫ সেকেন্ড", voice: "audio/scene08-full.mp3" },
+            cap: "ছেলের সিদ্ধান্ত · প্রায় ৫১ সেকেন্ড", voice: "audio/scene08-full.mp3" },
   scene9: { mod: Scene09, label: "দৃশ্য ৯", title: "দৃশ্য ৯ — সময় বদলায়",
-            cap: "সময় বদলায় · প্রায় ৪৯ সেকেন্ড", voice: "audio/scene09-full.mp3" },
+            cap: "সময় বদলায় · প্রায় ৫০ সেকেন্ড", voice: "audio/scene09-full.mp3" },
   scene10: { mod: Scene10, label: "দৃশ্য ১০", title: "দৃশ্য ১০ — আসল আত্মীয় কে?",
             cap: "আসল আত্মীয় কে? · প্রায় ৪৬ সেকেন্ড", voice: "audio/scene10-full.mp3" }
 };

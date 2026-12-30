@@ -2,7 +2,7 @@
 /* ================= Scene09 — সময় বদলায় =================
    Composition + timeline only, same pattern as Scene05. Montage: study, tutoring, result, job, first salary, gifts, repaired roof, Mitu egg callback. 49.23s, rebuilt on approved v4 voice at natural speed (no fast-forward). */
 var Scene09 = (function () {
-  var DURATION = 49.23;
+  var DURATION = 49.52;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf3cf9f, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -279,7 +279,7 @@ var Scene09 = (function () {
     { who: "আমেনা", color: "#7fe3d0", text: "আমার ছেলে... আল্লাহ তোকে অনেক বড় করুক।", a: 29.09, b: 32.57, sp: "amena" },
     { who: "রহিম", color: "#ffd27f", text: "আজ আমার বুকটা গর্বে ভরে গেছে রে।", a: 33.77, b: 37.32, sp: "rahim" },
     { who: "মিতু", color: "#ffb3c1", text: "ভাইয়া, আমার জন্য ডিম এনেছ তো?", a: 38.52, b: 42.27, sp: "mitu" },
-    { who: "সজীব", color: "#a8e6a1", text: "এনেছি মা, অনেক ডিম এনেছি।", a: 43.47, b: 46.53, sp: "sojib" }
+    { who: "সজীব", color: "#a8e6a1", text: "এনেছি বোন, অনেক ডিম এনেছি।", a: 43.47, b: 46.82, sp: "sojib" }
   ];
   var CAM_KEYS = [
     { t: 0,     p: [-4.2, 2.4, 4.6],  l: [-1.6, 0.9, -1.1] },

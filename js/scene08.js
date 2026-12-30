@@ -2,7 +2,7 @@
 /* ================= Scene08 — ছেলের সিদ্ধান্ত =================
    Composition + timeline only, same pattern as Scene05. Night lamp room: Sojib offers to quit study, recovering Rahim refuses firmly, dawn breaks at the window. 90s. */
 var Scene08 = (function () {
-  var DURATION = 34.52;
+  var DURATION = 50.66;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x2a3049, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -255,23 +255,23 @@ var Scene08 = (function () {
   mitu.group.rotation.set(0, -0.25, Math.PI / 2 - 0.12);
 
   var SUBS = [
-    { who: "সজীব", color: "#a8e6a1", text: "বাবা, আমি পড়া ছেড়ে কাজে যাব। তোমার কষ্ট আর দেখতে পারি না।", a: 3, b: 5.78, sp: "sojib" },
-    { who: "রহিম", color: "#ffd27f", text: "না! তুই পড়বি। আমার কষ্টের দাম তোর ভবিষ্যৎ দিয়ে শোধ হবে।", a: 6.98, b: 9.6, sp: "rahim" },
-    { who: "সজীব", color: "#a8e6a1", text: "কিন্তু বাবা, টাকা ছাড়া...", a: 10.8, b: 12.37, sp: "sojib" },
-    { who: "রহিম", color: "#ffd27f", text: "টাকার জন্য কারো কাছে মাথা নিচু করবি না। মানুষের জন্য কিছু করবি, এটাই আমার স্বপ্ন।", a: 13.57, b: 17.13, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "তোর বাবা ঠিক বলেছে বাবা। আমরা আছি তোর পাশে।", a: 18.33, b: 21.65, sp: "amena" },
-    { who: "সজীব", color: "#a8e6a1", text: "ঠিক আছে বাবা। আমি পড়ব, আর একদিন তোমাদের মুখে হাসি ফোটাব।", a: 22.85, b: 25.47, sp: "sojib" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেই রাত থেকে সজীবের চোখে জ্বলে উঠল নতুন আগুন।", a: 26.67, b: 31.82, sp: "narrator" }
+    { who: "সজীব", color: "#a8e6a1", text: "বাবা, আমি পড়া ছেড়ে কাজে যাব। তোমার কষ্ট আর দেখতে পারি না।", a: 3, b: 9.26, sp: "sojib" },
+    { who: "রহিম", color: "#ffd27f", text: "না! তুই পড়বি। আমার কষ্টের দাম তোর ভবিষ্যৎ দিয়ে শোধ হবে।", a: 10.66, b: 16.39, sp: "rahim" },
+    { who: "সজীব", color: "#a8e6a1", text: "কিন্তু বাবা, টাকা ছাড়া...", a: 17.79, b: 21.04, sp: "sojib" },
+    { who: "রহিম", color: "#ffd27f", text: "টাকার জন্য কারো কাছে মাথা নিচু করবি না। মানুষের জন্য কিছু করবি, এটাই আমার স্বপ্ন।", a: 22.44, b: 29.45, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "তোর বাবা ঠিক বলেছে বাবা। আমরা আছি তোর পাশে।", a: 30.85, b: 35.1, sp: "amena" },
+    { who: "সজীব", color: "#a8e6a1", text: "ঠিক আছে বাবা। আমি পড়ব, আর একদিন তোমাদের মুখে হাসি ফোটাব।", a: 36.49, b: 41.7, sp: "sojib" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেই রাত থেকে সজীবের চোখে জ্বলে উঠল নতুন আগুন।", a: 43.1, b: 47.96, sp: "narrator" }
   ];
   var CAM_KEYS = [
     { t: 0,  p: [0.4, 2.8, 7.4],   l: [-0.4, 1.05, -0.6] },
-    { t: 4.5, p: [-2.6, 1.95, 5.4], l: [-0.7, 0.95, 0.4] },
-    { t: 8.5, p: [2.5, 1.9, 5.3],   l: [0.55, 0.85, -0.2] },
-    { t: 12, p: [-2.4, 1.9, 5.5],  l: [-0.7, 0.9, 0.4] },
-    { t: 15.5, p: [2.2, 1.85, 5.5],  l: [0.4, 0.85, -0.1] },
-    { t: 19.5, p: [3.4, 1.9, 5.0],   l: [1.3, 0.85, 0.4] },
-    { t: 24, p: [-2.2, 1.9, 5.6],  l: [-0.6, 0.95, 0.35] },
-    { t: 34.52, p: [0.1, 2.9, 7.6],   l: [-0.6, 1.15, -0.9] }
+    { t: 5, p: [-2.6, 1.95, 5.4], l: [-0.7, 0.95, 0.4] },
+    { t: 13, p: [2.5, 1.9, 5.3],   l: [0.55, 0.85, -0.2] },
+    { t: 20, p: [-2.4, 1.9, 5.5],  l: [-0.7, 0.9, 0.4] },
+    { t: 26, p: [2.2, 1.85, 5.5],  l: [0.4, 0.85, -0.1] },
+    { t: 33, p: [3.4, 1.9, 5.0],   l: [1.3, 0.85, 0.4] },
+    { t: 39, p: [-2.2, 1.9, 5.6],  l: [-0.6, 0.95, 0.35] },
+    { t: 50.66, p: [0.1, 2.9, 7.6],   l: [-0.6, 1.15, -0.9] }
   ];
   var CAST = { rahim: rahim, amena: amena, sojib: sojib, mitu: mitu };
   var nightCol = new THREE.Color(0x33415c), dawnCol = new THREE.Color(0xf2b978);
@@ -279,43 +279,43 @@ var Scene08 = (function () {
   function update(t, amb) {
     var spk = speakerAt(t);
     poseCast(rahim, amb, 4.0, spk, "rahim", true);
-    var firm = seg(t, 6.6, 7.4) * (1 - seg(t, 17.2, 19));
+    var firm = seg(t, 10.3, 11.1) * (1 - seg(t, 29.8, 31.5));
     rahim.torso.rotation.x = 0.05 + firm * 0.10;
     rahim.head.rotation.x = 0.10 - firm * 0.14;
     if (spk === "rahim") Pose.gesture(rahim, amb);
-    var shoulder = seg(t, 21.8, 23);
+    var shoulder = seg(t, 35.8, 37);
     if (shoulder > 0.01) { /* hand toward Sojib's shoulder */
       rahim.armL.sh.rotation.x = -0.92 * shoulder;
       rahim.armL.sh.rotation.z = -0.62 * shoulder;
       rahim.armL.el.rotation.x = -0.30 * shoulder;
       rahim.torso.rotation.x = 0.05 + 0.10 * shoulder;
     }
-    Pose.face(rahim, amb, 4.0, -0.35, 0, -0.15 + seg(t, 21, 31.8) * 0.95);
+    Pose.face(rahim, amb, 4.0, -0.35, 0, -0.15 + seg(t, 35, 47.96) * 0.95);
 
     poseCast(amena, amb, 5.2, spk, "amena", true);
     amena.torso.rotation.x = 0.08;
-    amena.head.rotation.x = 0.14 - seg(t, 17.8, 19) * 0.12;
+    amena.head.rotation.x = 0.14 - seg(t, 30.5, 31.7) * 0.12;
     if (spk === "amena") { amena.armR.sh.rotation.x = -0.55; amena.armR.el.rotation.x = -0.6; }
-    Pose.face(amena, amb, 5.2, -0.4, -0.1, -0.45 + seg(t, 20, 31.8) * 1.05);
+    Pose.face(amena, amb, 5.2, -0.4, -0.1, -0.45 + seg(t, 34, 47.96) * 1.05);
 
     poseCast(sojib, amb, 2.6, spk, "sojib", false);
-    var bow = seg(t, 1.8, 3) * (1 - seg(t, 21.8, 23));
+    var bow = seg(t, 1.8, 3) * (1 - seg(t, 35.8, 37));
     sojib.torso.rotation.x = 0.20 * bow;
-    sojib.head.rotation.x = 0.30 * bow - seg(t, 22.8, 24) * 0.06;
-    if (spk === "sojib" && t < 13) Pose.handsFront(sojib);
-    var resolve = seg(t, 22.6, 24);
+    sojib.head.rotation.x = 0.30 * bow - seg(t, 36.8, 38) * 0.06;
+    if (spk === "sojib" && t < 20) Pose.handsFront(sojib);
+    var resolve = seg(t, 36.6, 38);
     if (resolve > 0.01) { /* book held to chest, standing straight */
       Pose.handsFront(sojib);
       sojib.torso.rotation.x = 0.02;
     }
-    Pose.face(sojib, amb, 2.6, 0.35, -0.1, -0.7 + seg(t, 22, 31.8) * 1.45);
+    Pose.face(sojib, amb, 2.6, 0.35, -0.1, -0.7 + seg(t, 36, 47.96) * 1.45);
 
     Pose.idle(mitu, amb * 0.4, 6.1);
     Pose.breathe(mitu, amb, 6.1, 0.54, 0.7);
     Pose.face(mitu, amb, 6.1, 0, -0.4, 0.1);
 
     /* dawn breaks through the window as the decision lands */
-    var dawnAmt = seg(t, 24, 34);
+    var dawnAmt = seg(t, 38, 50);
     room.winGlow.material.color.copy(nightCol).lerp(dawnCol, dawnAmt);
     dawn.intensity = dawnAmt * 1.6;
     flickerLamp(lamp, amb, 3.4 - dawnAmt * 1.6);
