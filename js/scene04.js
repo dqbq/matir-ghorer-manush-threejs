@@ -1,9 +1,8 @@
 "use strict";
 /* ================= Scene04 — অপমান =================
-   Composition + timeline only, same pattern as Scene03.
-   Evening road home from Kader's gate: the family walks in silence,
-   Mitu asks her question, Rahim kneels to her level, and they walk
-   on toward the mud house's warm window. 37s, approved voice v3 pacing. */
+   Evening road home from Kader's gate. This file owns its staging, acting
+   and camera (director.js only supplies lip sync and the toon pass).
+   37s; SUBS times match audio/scene04-full.mp3, so keep them. */
 var Scene04 = (function () {
   var DURATION = 37;
   var scene = new THREE.Scene();
@@ -220,165 +219,252 @@ var Scene04 = (function () {
     { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন মিতু বুঝেছিল, গরিব হওয়া অপরাধ নয়।", a: 30.1, b: 34.31, sp: "narrator" }
   ];
 
-  /* ---- movement: out of the gate, stop on the road, walk home ---- */
-  // offsets from the road centre: Rahim holds Mitu's hand, Amena a step behind
-  var fam = [
-    { c: rahim, off: [0.0, 0.0], ph: 4.0 },
-    { c: mitu, off: [0.58, 0.12], ph: 6.1 },
-    { c: amena, off: [-0.95, 0.75], ph: 5.2 }
-  ];
-  function roadU(t) { // short walk-in 0.3-2.8 (nearer start, same leg speed), stand, walk home 29.2-36.2
-    return track(t, [[0, 0.34], [0.3, 0.34], [2.8, 0.47], [29.2, 0.47], [36.2, 0.70], [37, 0.70]]);
+  /* ---- blocking: every position is relative to the spot where they stop ---- */
+  var STOP_U = 0.47, END_U = 0.70;
+  var STOP = roadCurve.getPointAt(STOP_U);
+  var FWD = roadCurve.getTangentAt(STOP_U).setY(0).normalize();    // toward home
+  var SIDE = new THREE.Vector3().crossVectors(FWD, new THREE.Vector3(0, 1, 0)).normalize(); // camera side
+  var YAW = Math.atan2(FWD.x, FWD.z);
+  function at(f, s, y) {
+    return new THREE.Vector3(STOP.x, y || 0, STOP.z).addScaledVector(FWD, f).addScaledVector(SIDE, s);
+  }
+  function yawTo(from, to) { return Math.atan2(to.x - from.x, to.z - from.z); }
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var L = Utils.lerp, mix = Utils.blendAngle;
+  function ramp(t, a, b) { var x = clamp((t - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  function span(t, a, b, c, d) { return ramp(t, a, b) * (1 - ramp(t, c, d)); }
+
+  /* a warm key and a cool rim so faces read against the dusk */
+  var key = new THREE.PointLight(0xffc08a, 2.2, 5.5, 2);
+  key.position.copy(at(0.9, 1.5, 1.9)); scene.add(key);
+  var rim = new THREE.PointLight(0x8fb0ff, 2.4, 5, 2);
+  rim.position.copy(at(-0.2, -1.5, 2.1)); scene.add(rim);
+
+  var tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+  function hand(c, side, target, w) { // IK reach; elbow hangs down, out and back
+    if (w < 0.01) return;
+    var sx = side === "L" ? -1 : 1;
+    c.group.updateMatrixWorld(true);
+    var pole = c.group.localToWorld(tmpB.set(sx * 0.75, 0.6, -0.35));
+    Rig2.armIK(c, side, target, w, pole);
   }
 
-  var CAM_KEYS = [
-    { t: 0,    p: [5.2, 3.0, 0.2],    l: [2.2, 1.1, 6.5] },
-    { t: 2.8,  p: [3.9, 2.3, -2.6],   l: [0.85, 1.0, 2.1] },
-    { t: 5.8,  p: [3.2, 1.85, -1.9],  l: [0.95, 0.92, 1.9] },
-    { t: 11.5, p: [2.8, 1.75, -1.8],  l: [0.9, 0.9, 1.9] },
-    { t: 14.8, p: [-2.5, 1.9, -1.9],  l: [0.45, 0.95, 2.0] },
-    { t: 20.8, p: [3.0, 1.8, -1.85],  l: [0.95, 0.9, 1.9] },
-    { t: 24.8, p: [2.65, 1.7, -1.7],  l: [0.95, 0.88, 1.9] },
-    { t: 29.3, p: [3.5, 2.25, -2.4],  l: [0.6, 1.05, 1.6] },
-    { t: 33,   p: [3.4, 2.7, 1.8],    l: [-0.4, 1.15, -4.6] },
-    { t: 37,   p: [4.2, 3.3, 0.6],    l: [-1.0, 1.3, -9.6] }
-  ];
-  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
-  function sampleCamera(keys, t, field, out) {
-    var i = 0;
-    while (i < keys.length - 2 && t > keys[i + 1].t) i++;
-    var k0 = keys[i], k1 = keys[i + 1];
-    var prev = keys[Math.max(0, i - 1)], next = keys[Math.min(keys.length - 1, i + 2)];
-    var dt = Math.max(0.0001, k1.t - k0.t);
-    var u = clamp((t - k0.t) / dt, 0, 1);
-    function tangent(left, right, ta, tb, axis) {
-      return (right[field][axis] - left[field][axis]) / Math.max(0.0001, tb - ta);
-    }
-    for (var axis = 0; axis < 3; axis++) {
-      var m0 = i === 0 ? tangent(k0, k1, k0.t, k1.t, axis) : tangent(prev, k1, prev.t, k1.t, axis);
-      var m1 = i + 1 === keys.length - 1 ? tangent(k0, k1, k0.t, k1.t, axis) : tangent(k0, next, k0.t, next.t, axis);
-      var p0 = k0[field][axis], p1 = k1[field][axis];
-      var u2 = u * u, u3 = u2 * u;
-      out.setComponent(axis, (2*u3 - 3*u2 + 1) * p0 + (u3 - 2*u2 + u) * dt * m0
-        + (-2*u3 + 3*u2) * p1 + (u3 - u2) * dt * m1);
-    }
-    return out;
+  function place(c, pos, yaw) {
+    c.group.position.copy(pos);
+    c.group.rotation.y = yaw;
   }
-  function updateCamera(t) {
-    sampleCamera(CAM_KEYS, t, "p", camPos);
-    sampleCamera(CAM_KEYS, t, "l", camLook);
-    if (!reduced) {
-      camPos.x += Math.sin(t * 0.43) * 0.012;
-      camPos.y += Math.sin(t * 0.57 + 1.3) * 0.009;
+  function walkCycle(c, dist, amt) {
+    if (amt < 0.01) return;
+    c.group.updateMatrixWorld(true);
+    var bob = Pose.walk(c, Pose.gait(c, dist), amt);
+    c.group.position.y += bob;
+  }
+  /* one knee down (right), left foot planted in front */
+  function kneelLegs(c, k) {
+    if (k < 0.001) return;
+    c.group.position.y = -0.40 * c.group.scale.y * k;
+    c.group.updateMatrixWorld(true);
+    var drop = 0.40 * k; // local lift needed to keep ankles at ground height
+    [["L", -1, 0.035, 0.36, 0.5, 0.9], ["R", 1, 0.09, -0.43, -0.6, 0.7]].forEach(function (d) {
+      var ankle = c.group.localToWorld(tmpA.set(d[1] * 0.13, L(0.035, d[2], k) + drop, d[3] * k));
+      var pole = c.group.localToWorld(tmpB.set(d[1] * 0.14, d[4] + drop, d[5]));
+      Rig2.legIK3D(c, d[0], ankle, { poleWorld: pole, pitch: d[0] === "R" ? 0.9 * k : 0 });
+    });
+    if (c.skirt) {
+      c.skirt.scale.set(1 + 0.04 * k, 1 - 0.36 * k, 1 + 0.25 * k);
+      c.skirt.rotation.x = -0.18 * k;
     }
-    camera.position.copy(camPos);
-    camera.lookAt(camLook);
+  }
+
+  /* ---- camera: one composed shot per beat ----
+     [start, camFrom, camTo, lookFrom, lookTo, fov]; points are [forward, side, height] */
+  var SHOTS = [
+    // they come up the road toward us, Kader's lit gate behind them
+    [0,    [3.5, 0.9, 0.75], [2.7, 1.1, 1.05], [-1.2, 0.1, 1.55], [0, 0.1, 1.35], 40],
+    // Mitu asks, seen past her father's side
+    [2.95, [-0.95, 1.55, 1.38], [-0.7, 1.36, 1.3], [0.55, 0.05, 0.98], [0.56, 0.03, 1.0], 30],
+    // he sinks to one knee: hold the profile two-shot
+    [5.65, [0.55, 4.1, 1.15], [0.45, 3.5, 1.0], [0.24, 0, 0.72], [0.24, 0, 0.64], 34],
+    // his answer, past her shoulder
+    [8.3,  [1.62, 1.22, 1.3], [1.42, 1.05, 1.27], [0.1, 0, 1.12], [0.09, 0, 1.14], 30],
+    // Amena, silent hurt, then her line
+    [11.55, [0.95, 0.35, 1.5], [0.6, 0.2, 1.55], [-0.35, -0.85, 1.38], [-0.35, -0.85, 1.43], 30],
+    [15.2, [1.25, 0.95, 1.12], [1.05, 0.82, 1.17], [0.09, 0, 1.14], [0.09, 0, 1.18], 29],
+    // "better to go hungry": the house that turned them away glows behind him
+    [17.9, null, null, null, null, 40],
+    [20.4, [0.45, 0.45, 1.66], [0.3, 0.33, 1.64], [-0.35, -0.85, 1.52], [-0.35, -0.85, 1.52], 27],
+    // the promise
+    [21.55, [-0.62, 1.34, 1.3], [-0.42, 1.12, 1.22], [0.47, 0.03, 1.0], [0.46, 0.02, 1.02], 29],
+    // "be a good human": slow push on the two of them
+    [24.6, [1.0, 3.7, 1.35], [0.75, 2.9, 1.25], [0.25, 0, 0.82], [0.23, 0, 0.88], 32],
+    [29.1, [0.1, 3.3, 1.2], [-0.9, 2.9, 1.45], [0.2, 0, 0.95], [0.4, 0, 1.0], 36]
+  ];
+  var CUT_HOME = 30.7;
+  function sampleShot(t) {
+    var i = 0;
+    while (i < SHOTS.length - 1 && t >= SHOTS[i + 1][0]) i++;
+    var s = SHOTS[i], end = i < SHOTS.length - 1 ? SHOTS[i + 1][0] : CUT_HOME;
+    var x = clamp((t - s[0]) / (end - s[0]), 0, 1);
+    var u = reduced ? 0.5 : 0.35 * x + 0.65 * x * x * (3 - 2 * x);
+    if (!s[1]) { // low angle past him to the house that turned them away
+      tmpA.set(STOP.x - 5.2, 0, STOP.z - 15.5).normalize();
+      camera.position.set(STOP.x, L(0.5, 0.4, u), STOP.z).addScaledVector(tmpA, L(3.4, 4.0, u)).addScaledVector(SIDE, 1.15);
+      camera.lookAt(STOP.x - tmpA.x * 1.5, L(1.25, 1.55, u), STOP.z - tmpA.z * 1.5);
+      return s[5];
+    }
+    camera.position.copy(at(L(s[1][0], s[2][0], u), L(s[1][1], s[2][1], u), L(s[1][2], s[2][2], u)));
+    camera.lookAt(at(L(s[3][0], s[4][0], u), L(s[3][1], s[4][1], u), L(s[3][2], s[4][2], u)));
+    return s[5];
+  }
+  var houseLook = new THREE.Vector3(-1.4, 1.5, -10.5), famMid = new THREE.Vector3();
+  function updateCamera(t, centre) {
+    var fov;
+    if (t < CUT_HOME) fov = sampleShot(t);
+    else { // walking home: rise from behind them to the house, moon and stars
+      var u = ramp(t, CUT_HOME, 36.8);
+      famMid.set(centre.x, 1.0, centre.z);
+      camera.position.copy(famMid).addScaledVector(FWD, -L(4.2, 6.4, u)).addScaledVector(SIDE, L(0.7, 0.2, u));
+      camera.position.y = L(1.5, 3.6, u);
+      famMid.y = 1.05;
+      camera.lookAt(famMid.lerp(houseLook, L(0.1, 0.45, u)).setY(L(0.3, 0.75, u)));
+      fov = L(42, 46, u);
+    }
+    if (!reduced) {
+      camera.position.x += Math.sin(t * 0.43) * 0.008;
+      camera.position.y += Math.sin(t * 0.57 + 1.3) * 0.006;
+    }
+    if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 
   /* ---- timeline ---- */
+  var castBy = { rahim: rahim, amena: amena, mitu: mitu };
+  var pHandR = new THREE.Vector3(), pHandM = new THREE.Vector3(), head = new THREE.Vector3();
   function update(t, amb) {
-    var speakerNow = null;
-    for (var si = 0; si < SUBS.length; si++) {
-      if (t >= SUBS[si].a && t <= SUBS[si].b) { speakerNow = SUBS[si].sp; break; }
-    }
-    var u = roadU(t);
-    var centre = roadCurve.getPointAt(u);
-    var walkAmt = (seg(t, 0.3, 0.9) * (1 - seg(t, 2.2, 2.8))) +
-                  (seg(t, 29.2, 29.9) * (1 - seg(t, 35.6, 36.2)));
-    var kneel = seg(t, 5.6, 6.7) * (1 - seg(t, 28.6, 29.4)); // down to Mitu's level
-    var faceEach = seg(t, 2.8, 3.3) * (1 - seg(t, 29.0, 29.8)); // stopped, turned to each other
+    Rig2.exact = true; // accurate IK for this scene; the others keep their tuned motion
+    var speaker = null;
+    SUBS.forEach(function (sub) { if (t >= sub.a && t <= sub.b) speaker = sub.sp; });
 
-    fam.forEach(function (f) {
-      var c = f.c;
-      Pose.idle(c, amb, f.ph);
-      var bob = 0;
-      if (walkAmt > 0.01) bob = Pose.walk(c, Pose.gait(c, roadCurve.getLength() * u), walkAmt);
-      c.group.position.set(centre.x + f.off[0], bob, centre.z + f.off[1]);
-      var yaw = Utils.curveYaw(roadCurve, u);
-      // stopped: Rahim turns to Mitu, Mitu up to him, Amena toward them both
-      var stopYaw = c === rahim ? 1.85 : c === mitu ? -1.35 : 1.25;
-      c.group.rotation.y = Utils.blendAngle(yaw, stopYaw, faceEach);
-      if (walkAmt <= 0.01) {
-        var sink = t < 21.6 ? 0.75 : 0.35; // grief first, then the promise lifts it
-        Pose.moodSad(c, sink * (c === mitu ? 0.6 : 0.75) * (1 - kneel * 0.35));
-      }
-      Pose.breathe(c, amb, f.ph, 0.92, 1.3);
-      Pose.talk(c, (c === mitu && speakerNow === "mitu") ||
-                   (c === rahim && speakerNow === "rahim") ||
-                   (c === amena && speakerNow === "amena"), amb, f.ph);
+    var u = track(t, [[0, 0.385], [2.6, STOP_U], [29.9, STOP_U], [37, END_U]]);
+    var centre = roadCurve.getPointAt(u);
+    var dist = roadCurve.getLength() * u;
+    var walkIn = 1 - ramp(t, 2.1, 2.7);
+    var walkOut = ramp(t, 29.9, 30.5);
+    var walk = walkIn + walkOut;
+    var walkYaw = Utils.curveYaw(roadCurve, u);
+
+    var turnMitu = span(t, 2.35, 3.05, 29.2, 30.0);    // she comes round to face him
+    var kneel = span(t, 5.7, 7.0, 29.0, 30.0);
+    var closer = span(t, 21.2, 22.0, 28.9, 29.6);      // her small step in
+    var stopped = span(t, 2.4, 3.1, 29.3, 30.0);
+
+    [rahim, mitu, amena].forEach(function (c, i) {
+      Pose.idle(c, amb, 4 + i);
+      c.torso.rotation.x = 0; c.head.rotation.set(0, 0, 0);
+      if (c.skirt) c.skirt.scale.set(1, 1, 1);
     });
 
-    /* hand-holding on the road: his right hand down, her left hand up */
-    var hold = 1 - kneel;
-    if (hold > 0.01) {
-      rahim.armR.sh.rotation.x = -0.42 * hold; rahim.armR.sh.rotation.z = 0.38 * hold;
-      rahim.armR.el.rotation.x = -0.18 * hold;
-      mitu.armL.sh.rotation.x = -0.55 * hold; mitu.armL.sh.rotation.z = -0.55 * hold;
-      mitu.armL.el.rotation.x = -0.25 * hold;
-    }
-    /* Mitu's question: tugs his hand, looks up */
-    var ask = seg(t, 2.9, 3.5) * (1 - seg(t, 5.3, 5.9));
-    if (ask > 0.01) {
-      mitu.armL.sh.rotation.x += Math.sin(amb * 3.4) * 0.09 * ask;
-      mitu.head.rotation.x = -0.34 * ask;
-      rahim.head.rotation.x = 0.30 * ask; // he looks down at her, stops
-    }
-    /* Rahim kneels, both her hands in his, honour line at her eye level */
-    if (kneel > 0.01) {
-      rahim.group.position.y -= 0.17 * kneel * rahim.group.scale.y;
-      Pose.legIK(rahim.legL, -0.885 + 0.17 * kneel, 0.1 * kneel);
-      Pose.legIK(rahim.legR, -0.885 + 0.17 * kneel, -0.1 * kneel);
-      rahim.torso.rotation.x = 0.36 * kneel;
-      rahim.armL.sh.rotation.x = -0.72 * kneel; rahim.armL.el.rotation.x = -0.55 * kneel;
-      rahim.armR.sh.rotation.x = -0.72 * kneel; rahim.armR.el.rotation.x = -0.55 * kneel;
-      mitu.armL.sh.rotation.x = -0.5 * kneel; mitu.armR.sh.rotation.x = -0.5 * kneel;
-      mitu.head.rotation.x = -0.10 * kneel;
-    }
-    /* Amena aside: hand to her chest, quiet grief, no excess */
-    var aside = seg(t, 12.1, 12.7) * (1 - seg(t, 14.2, 14.9));
-    if (aside > 0.01) {
-      amena.armR.sh.rotation.x = -0.62 * aside; amena.armR.el.rotation.x = -1.25 * aside;
-      amena.head.rotation.x = 0.30 * aside;
-      amena.torso.rotation.x = 0.07 * aside;
-    }
-    /* the promise: Mitu straightens, small determined nod */
-    var promise = seg(t, 21.4, 22.0) * (1 - seg(t, 23.9, 24.6));
-    if (promise > 0.01) {
-      mitu.torso.rotation.x = -0.05 * promise;
-      mitu.head.rotation.x = -0.16 * promise + Math.sin(amb * 2.8) * 0.035 * promise;
-    }
-    /* gentle smile + head pat for the last line */
-    var pat = seg(t, 25.5, 26.2) * (1 - seg(t, 28.5, 29.1));
-    if (pat > 0.01) {
-      rahim.armR.sh.rotation.x = -0.72 - 0.55 * pat;
-      rahim.armR.sh.rotation.z = 0.30 * pat;
-      rahim.armR.el.rotation.x = -0.55 + 0.30 * pat + Math.sin(amb * 3.6) * 0.07 * pat;
-      mitu.head.rotation.x = 0.14 * pat;
-    }
-    /* heads and faces: silence first, warmth at the end */
-    if (ask <= 0.01 && kneel <= 0.01) {
-      rahim.head.rotation.x = track(t, [[0, 0.24], [3, 0.26], [29, 0.12], [37, 0.08]]);
-      mitu.head.rotation.x = track(t, [[0, 0.28], [3, 0.30], [29, 0.10], [37, 0.05]]);
-      amena.head.rotation.x = track(t, [[0, 0.22], [12, 0.24], [29, 0.12], [37, 0.08]]);
-    }
-    var warm = seg(t, 21.4, 25.3);
-    Pose.face(mitu, amb, 6.1, 0.4, -0.15, -0.75 + warm * 1.25);
-    Pose.face(amena, amb, 5.2, 0.35, -0.15, -0.6 + warm * 0.8);
-    Pose.face(rahim, amb, 4.0, 0.4, -0.1, -0.55 + warm * 1.05);
+    /* where everyone stands */
+    var onRoad = walk > 0.5 ? centre : STOP;
+    var mituSide = new THREE.Vector3(onRoad.x + 0.56, 0, onRoad.z + 0.08);
+    var mituFront = at(0.64 - 0.13 * closer, 0.02);
+    var mituPos = mituSide.lerp(mituFront, turnMitu);
+    place(mitu, mituPos, mix(walkYaw, YAW + Math.PI, turnMitu));
+    place(rahim, new THREE.Vector3(centre.x, 0, centre.z), mix(walkYaw, YAW, stopped));
+    var amenaStop = at(-0.35, -0.85);
+    var amenaWalk = new THREE.Vector3(centre.x - 0.62, 0, centre.z + 0.32);
+    var aPos = amenaWalk.lerp(amenaStop, stopped);
+    place(amena, aPos, mix(walkYaw, yawTo(amenaStop, at(0.45, 0.1)), stopped));
 
+    /* legs */
+    var mituStep = Math.max(span(t, 2.35, 2.55, 2.85, 3.05), span(t, 29.2, 29.4, 29.8, 30.0));
+    walkCycle(rahim, dist, walk);
+    walkCycle(amena, dist + 0.3, walk);
+    walkCycle(mitu, dist + turnMitu * 0.8, Math.max(walk, mituStep));
+    if (rahim.skirt) rahim.skirt.scale.set(1 + 0.08 * walk, 1, 1 + 0.38 * walk); // room for his stride
+    kneelLegs(rahim, kneel);
+    rahim.torso.rotation.x += 0.13 * kneel;
+
+    [rahim, mitu, amena].forEach(function (c, i) { Pose.breathe(c, amb, 4 + i, 0.92, 1.3); });
+
+    /* head poses: eyelines first, then each beat's gesture */
+    var ask = span(t, 2.8, 3.4, 5.4, 6.0);
+    var promise = span(t, 21.3, 22.0, 24.2, 24.9);
+    var pat = span(t, 25.2, 26.0, 28.5, 29.1);
+    var chest = span(t, 11.7, 12.5, 14.4, 15.2);
+    var wipe = span(t, 20.35, 20.8, 21.2, 21.55);
+    var shame = span(t, 3.6, 4.6, 6.2, 7.2);            // the question lands on him
+
+    rahim.head.rotation.x = L(0.2, 0.12, kneel) + 0.22 * ask + 0.14 * shame - 0.1 * promise - 0.22 * walkOut;
+    mitu.head.rotation.x = L(0.22, -0.12, stopped) - 0.3 * ask + 0.06 * pat
+      - 0.1 * promise + Math.sin(amb * 2.8) * 0.03 * promise - 0.2 * walkOut;
+    mitu.head.rotation.z = 0.1 * ask + 0.08 * pat;
+    amena.head.rotation.x = 0.12 + 0.2 * chest + 0.24 * wipe - 0.14 * walkOut;
+    amena.head.rotation.z = -0.1 * chest;
+    rahim.head.rotation.y = -0.16 * span(t, 15.3, 15.9, 17.4, 17.9) + 0.3 * walkOut * span(t, 33, 34, 35.5, 36.4);
+
+    /* hands */
+    var holdRoad = Math.max(1 - ramp(t, 2.3, 2.8), ramp(t, 30.1, 30.8));
+    if (holdRoad > 0.01) {
+      pHandR.set(rahim.group.position.x + 0.31, 0.72, rahim.group.position.z + 0.04);
+      hand(rahim, "L", pHandR, holdRoad);
+      hand(mitu, "R", pHandR, holdRoad);
+    }
+    /* he takes both her hands */
+    var both = span(t, 6.7, 7.6, 20.9, 21.5);
+    [-1, 1].forEach(function (sx) {
+      pHandM.copy(at(0.36, sx * 0.07, 0.66));
+      hand(rahim, sx < 0 ? "R" : "L", pHandM, both); // Rahim faces forward
+      hand(mitu, sx < 0 ? "L" : "R", pHandM, both);  // Mitu faces him, so mirrored
+    });
+    if (ask > 0.01) hand(mitu, "R", at(0.24, 0.24, 0.74), ask * (1 - both)); // tugs at him
+    /* her promise: hand on his chest, his hand over hers */
+    var onChest = span(t, 21.4, 22.2, 24.3, 25.0);
+    if (onChest > 0.01) {
+      hand(mitu, "R", at(0.2, -0.05, 0.86), onChest);
+      hand(rahim, "L", at(0.22, -0.06, 0.88), onChest);
+    }
+    /* blessing: his palm rests on her head */
+    if (pat > 0.01) {
+      mitu.group.updateMatrixWorld(true);
+      mitu.headInner.getWorldPosition(head);
+      head.y += 0.25 + Math.sin(amb * 3.2) * 0.008;
+      hand(rahim, "L", head, pat);
+    }
+    /* Amena: hand to her heart, then the corner of her eye */
+    if (chest > 0.01) {
+      amena.group.updateMatrixWorld(true);
+      hand(amena, "R", amena.group.localToWorld(head.set(0.03, 1.22, 0.2)), chest);
+    }
+    if (wipe > 0.01) {
+      amena.group.updateMatrixWorld(true);
+      amena.headInner.getWorldPosition(head);
+      amena.group.getWorldDirection(tmpA);
+      head.addScaledVector(tmpA, 0.2); head.y += 0.08 + Math.sin(amb * 6) * 0.006;
+      head.x += tmpA.z * 0.1; head.z -= tmpA.x * 0.1; // at the eye's outer corner, face stays visible
+      hand(amena, "R", head, wipe);
+    }
+
+    /* faces and mouths */
+    var warm = ramp(t, 21.6, 25.5);
+    var lookUp = stopped * (1 - kneel);
+    Pose.face(mitu, amb, 6.1, 0, lookUp * 0.8, -0.75 + warm * 1.35);
+    Pose.face(amena, amb, 5.2, 0.15, -0.3 * chest, -0.65 + warm * 0.95);
+    Pose.face(rahim, amb, 4.0, 0, -0.35 * ask, -0.55 + warm * 1.15);
+    if (wipe > 0.4) amena.rig.blink = 1;
+    Object.keys(castBy).forEach(function (n) { Pose.talk(castBy[n], false, amb, 0); });
     SUBS.forEach(function (sub) {
-      if (t >= sub.a && t <= sub.b && sub.sp !== "narrator") {
-        Pose.viseme({ mitu: mitu, rahim: rahim, amena: amena }[sub.sp], sub, t);
-      }
+      if (t >= sub.a && t <= sub.b && castBy[sub.sp]) Pose.viseme(castBy[sub.sp], sub, t);
     });
 
     winLight.intensity = 1.45 + Math.sin(amb * 7.3) * 0.10 + Math.sin(amb * 13.1) * 0.06; // lamp flicker
-    updateCamera(t);
+    var talkGlow = speaker === "narrator" ? 0.4 : 1;
+    key.intensity = 2.2 * talkGlow * (1 - walkOut);
+    rim.intensity = 2.4 * (1 - walkOut);
+    updateCamera(t, centre);
     animated.forEach(function (fn) { fn(amb); });
+    Rig2.exact = false;
   }
 
-  return { scene: scene, camera: camera,
-           cast: { rahim: rahim, amena: amena, mitu: mitu },
-           SUBS: SUBS, DURATION: DURATION, update: update };
+  return { scene: scene, camera: camera, cast: castBy, SUBS: SUBS, DURATION: DURATION, update: update };
 })();

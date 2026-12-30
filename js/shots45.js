@@ -1,5 +1,5 @@
 "use strict";
-/* Story shots for the silent stretches of Scenes 04 and 05 (dialogue close-ups stay with director.js).
+/* Story shots for the silent stretches of Scene 05 (dialogue close-ups stay with director.js).
    Shot: [from, to, anchor, camStart, camEnd, lookStart, lookEnd, fov]. With an anchor, points are offsets from it. */
 (function () {
   function play(S, shots, extra) {
@@ -18,23 +18,6 @@
       });
     };
   }
-
-  var c4 = Scene04.cast;
-  play(Scene04, [
-    [0, 2.9, "rahim", [0.7, 4.1, 2.5], [0.4, 3.4, 2.4], [0, 0.9, -1], [0, 1, -1], 42],          // rear tracking
-    [11.2, 12.2, "amena", [3.1, 1.7, 2.4], [2.6, 1.6, 2.0], [0, 1.05, 0], [0, 1.15, 0], 34],   // her silence
-    [14.4, 15.4, "rahim", [-1.4, 1.8, -3.6], [-1.0, 1.7, -3.2], [1.4, 1.2, 4], [1.6, 1.3, 4], 40], // Kader's house behind them
-    [20.5, 21.5, "amena", [2.7, 1.6, 1.9], [2.2, 1.55, 1.5], [0, 1.15, 0], [0, 1.2, 0], 32],   // wipes her eyes
-    [29.3, 37, "rahim", [0.3, 1.5, 3.8], [0.6, 2.6, 6.4], [-0.2, 1, -2], [-0.3, 1.1, -3], 42]  // they walk home
-  ], function (t, amb) {
-    var wipe = Utils.seg(t, 20.6, 21.0) * (1 - Utils.seg(t, 21.1, 21.5));
-    if (wipe > 0.01) {
-      c4.amena.armR.sh.rotation.x = -0.75 * wipe;
-      c4.amena.armR.el.rotation.x = -2.0 * wipe + Math.sin(amb * 5) * 0.08 * wipe;
-      c4.amena.headInner.rotation.x += 0.22 * wipe;
-    }
-    c4.amena.group.position.z -= 1.5 * Utils.seg(t, 30, 35); // she walks on ahead
-  });
 
   var flash = new THREE.DirectionalLight(0xcfe0ff, 0);
   flash.position.set(-6, 7, 3); Scene05.scene.add(flash);

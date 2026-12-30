@@ -1,5 +1,5 @@
 "use strict";
-/* Scenes 04-10: audio lip sync, speaker close-ups with clear sightlines, listener reactions, cartoon look */
+/* Scenes 04-10: audio lip sync (Scene 04 takes only this and the cartoon look), speaker close-ups with clear sightlines, listener reactions, cartoon look */
 (function () {
   var scenes = { 4: Scene04, 5: Scene05, 6: Scene06, 7: Scene07, 8: Scene08, 9: Scene09, 10: Scene10 };
   var env = new Map(), baseViseme = Pose.viseme;
@@ -28,6 +28,7 @@
     });
     window.cartoon(S.scene);
     if (n === "5" || n === "8") S.scene.add(new THREE.HemisphereLight(0xaebcff, 0x6a4a32, 0.45)); // lift night faces
+    if (n === "4") return; // Scene 04 stages its own camera and acting
     var solids = null, ray = new THREE.Raycaster(), shot = null, key = -1;
     var head = new THREE.Vector3(), q = new THREE.Quaternion(), fwd = new THREE.Vector3(), v = new THREE.Vector3(), dir = new THREE.Vector3();
     function shown(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }

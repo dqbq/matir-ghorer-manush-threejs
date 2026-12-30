@@ -2,7 +2,7 @@
 /* No frozen moments: continuous acting and camera drift in every scene.
    Offsets are removed before each scene update and re-applied after it, so they can never pile up. */
 (function () {
-  [Scene01, Scene02, Scene03, Scene04, Scene05, Scene06, Scene07, Scene08, Scene09, Scene10].forEach(function (S) {
+  [Scene01, Scene02, Scene03, Scene05, Scene06, Scene07, Scene08, Scene09, Scene10].forEach(function (S) {
     if (!S || !S.cast) return;
     var update = S.update, applied = [], up = new THREE.Vector3(), q = new THREE.Quaternion();
     function add(o, axis, d) { o.rotation[axis] += d; applied.push([o, axis, d]); }

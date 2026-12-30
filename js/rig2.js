@@ -21,6 +21,7 @@ var Rig2 = (function () {
   /* Rotation whose local -Y points along `dir` and whose local -Z leans toward `pole`. */
   function aim(dir, pole, out, front) { // front: local +Z (not -Z) faces the pole, so toes point forward
     _yv.copy(dir).multiplyScalar(-1);               // basis Y = -dir  =>  local -Y = dir
+    if (api.exact) _yv.normalize();                  // without this the limb misses its target
     _n.copy(pole).addScaledVector(_yv, -pole.dot(_yv));
     if (_n.lengthSq() < 1e-8) _n.set(0, 0, 1).addScaledVector(_yv, -_yv.z);
     _n.normalize();
@@ -129,5 +130,6 @@ var Rig2 = (function () {
     c.head.rotation.y += yaw * h;
   }
 
-  return { aim: aim, twoBoneIK: twoBoneIK, legIK3D: legIK3D, armIK: armIK, footTarget: footTarget, spineBend: spineBend };
+  var api = { exact: false, aim: aim, twoBoneIK: twoBoneIK, legIK3D: legIK3D, armIK: armIK, footTarget: footTarget, spineBend: spineBend };
+  return api;
 })();
