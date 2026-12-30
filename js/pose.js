@@ -8,9 +8,9 @@ var Pose = {
     var a = 0.44, b = 0.445, d = clamp(Math.sqrt(y * y + z * z), 0.2, a + b - 0.0001);
     var t = Math.atan2(-z, -y) - Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
     var k = Math.PI - Math.acos(clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
-    hip.rotation.x = t;
-    hip.userData.knee.rotation.x = k;
-    hip.userData.foot.rotation.x = -(t + k);
+    hip.rotation.set(t, 0, 0);
+    hip.userData.knee.rotation.set(k, 0, 0);
+    hip.userData.foot.rotation.set(-(t + k), 0, 0);
   },
   // arm IK, blended over the current FK pose by weight w (0..1).
   // Delegates to Rig2.armIK (pole-controlled elbow, out-and-back) when available.
@@ -47,7 +47,7 @@ var Pose = {
     c.armR.sh.rotation.set(Math.sin(amb * 1.5 + ph + 0.6) * 0.045, 0, 0.11);
     c.armL.el.rotation.x = -0.22 + Math.sin(amb * 1.3 + ph) * 0.03;
     c.armR.el.rotation.x = -0.22 + Math.cos(amb * 1.3 + ph) * 0.03;
-    [c.legL, c.legR].forEach(function (l) { l.rotation.x = l.userData.knee.rotation.x = l.userData.foot.rotation.x = 0; });
+    [c.legL, c.legR].forEach(function (l) { l.rotation.set(0, 0, 0); l.userData.knee.rotation.set(0, 0, 0); l.userData.foot.rotation.set(0, 0, 0); });
     if (c.skirt) { c.skirt.rotation.z = Math.sin(amb * 1.1 + ph) * 0.008; c.skirt.rotation.x = Math.cos(amb * 0.9 + ph) * 0.006; }
     // slow weight shift from one leg to the other (set, not accumulated)
     c.torso.rotation.z = Math.sin(amb * 0.47 + ph) * 0.014;

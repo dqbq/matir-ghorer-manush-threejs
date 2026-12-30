@@ -24,19 +24,30 @@ var Polish = (function () {
   }
   function hair(c) {
     var cfg = c.cfg, head = c.headInner;
-    if (cfg.hair === "balding") return;
+    var bald = cfg.hair === "balding";
     var color = cfg.hair === "grey" ? 0xb8b4ac : (cfg.hairColor || 0x241610), mat = null;
     head.children.slice().forEach(function (o) {
       if (o.isMesh && o.material.isMeshStandardMaterial && o.material.color.getHex() === color) { mat = o.material; head.remove(o); }
     });
     if (!mat) return;
     var female = cfg.outfit === "sari" || cfg.outfit === "dress";
-    var geo = new THREE.PlaneGeometry(1, 1, 72, 20), p = geo.attributes.position, n = geo.attributes.normal;
+    // hairline as [degrees from the face, how far down as a fraction of PI]: temple, sideburn, over the ear, nape
+    var line = female ? [[0, .29], [35, .36], [60, .55], [92, .56], [125, .70], [180, .76]]
+      : [[0, .27], [35, .30], [58, .48], [74, .55], [90, .43], [108, .47], [130, .68], [180, .73]];
+    function at(table, d) {
+      for (var k = 1; k < table.length; k++) if (d <= table[k][0]) {
+        var a = table[k - 1], b = table[k], u = (d - a[0]) / (b[0] - a[0]);
+        return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u);
+      }
+      return table[table.length - 1][1];
+    }
+    var geo = new THREE.PlaneGeometry(1, 1, 96, 20), p = geo.attributes.position, n = geo.attributes.normal;
     for (var i = 0; i < p.count; i++) {
-      var phi = (p.getX(i) + 0.5) * Math.PI * 2, v = 0.5 - p.getY(i), f = Math.cos(phi);
-      var front = female ? 0.27 + 0.07 * Math.abs(Math.sin(phi)) : 0.27, side = female ? 0.57 : 0.50;
-      var end = Math.PI * (f > 0 ? side + (front - side) * Math.pow(f, 0.8) : side + (0.72 - side) * -f);
-      var t = v * end, r = 0.187 + 0.0045 * Math.sin(phi * 22) * v;
+      var phi = (p.getX(i) + 0.5) * Math.PI * 2, v = 0.5 - p.getY(i);
+      var deg = Math.abs(Math.atan2(Math.sin(phi), Math.cos(phi))) * 180 / Math.PI;
+      var start = bald ? Math.PI * at([[0, .72], [50, .60], [75, .40], [180, .36]], deg) : 0;
+      var end = Math.PI * at(bald ? [[0, .72], [50, .61], [80, .52], [105, .50], [130, .68], [180, .72]] : line, deg);
+      var t = start + v * Math.max(0, end - start), r = (bald ? 0.181 : 0.187) + 0.003 * Math.sin(phi * 22) * v;
       var x = Math.sin(t) * Math.sin(phi), y = Math.cos(t), z = Math.sin(t) * Math.cos(phi);
       p.setXYZ(i, x * r * 0.96, 0.142 + y * r * 1.08, -0.006 + z * r);
       n.setXYZ(i, x, y, z);

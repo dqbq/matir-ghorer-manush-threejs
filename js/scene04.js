@@ -327,10 +327,10 @@ var Scene04 = (function () {
     }
     /* Rahim kneels, both her hands in his, honour line at her eye level */
     if (kneel > 0.01) {
-      rahim.group.position.y -= 0.36 * kneel * rahim.group.scale.y;
-      Pose.legIK(rahim.legL, -0.885 + 0.36 * kneel, 0.22 * kneel);
-      Pose.legIK(rahim.legR, -0.885 + 0.36 * kneel, -0.22 * kneel);
-      rahim.torso.rotation.x = 0.16 * kneel;
+      rahim.group.position.y -= 0.17 * kneel * rahim.group.scale.y;
+      Pose.legIK(rahim.legL, -0.885 + 0.17 * kneel, 0.1 * kneel);
+      Pose.legIK(rahim.legR, -0.885 + 0.17 * kneel, -0.1 * kneel);
+      rahim.torso.rotation.x = 0.36 * kneel;
       rahim.armL.sh.rotation.x = -0.72 * kneel; rahim.armL.el.rotation.x = -0.55 * kneel;
       rahim.armR.sh.rotation.x = -0.72 * kneel; rahim.armR.el.rotation.x = -0.55 * kneel;
       mitu.armL.sh.rotation.x = -0.5 * kneel; mitu.armR.sh.rotation.x = -0.5 * kneel;

@@ -19,12 +19,12 @@ var Rig2 = (function () {
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   /* Rotation whose local -Y points along `dir` and whose local -Z leans toward `pole`. */
-  function aim(dir, pole, out) {
+  function aim(dir, pole, out, front) { // front: local +Z (not -Z) faces the pole, so toes point forward
     _yv.copy(dir).multiplyScalar(-1);               // basis Y = -dir  =>  local -Y = dir
     _n.copy(pole).addScaledVector(_yv, -pole.dot(_yv));
     if (_n.lengthSq() < 1e-8) _n.set(0, 0, 1).addScaledVector(_yv, -_yv.z);
     _n.normalize();
-    _x.crossVectors(_n, _yv).normalize();           // right axis
+    if (front) _x.crossVectors(_yv, _n).normalize(); else _x.crossVectors(_n, _yv).normalize();           // right axis
     _z.crossVectors(_x, _yv).normalize();           // local +Z = anti-pole
     _m.makeBasis(_x, _yv, _z);
     out.setFromRotationMatrix(_m);
@@ -47,10 +47,10 @@ var Rig2 = (function () {
     if (_b.lengthSq() < 1e-8) _b.set(0, 0, 1).addScaledVector(_d, -_d.z);
     _b.normalize().multiplyScalar(a * Math.sqrt(Math.max(0, 1 - cosHip * cosHip)));
     _a.add(_b);
-    aim(_a, _b, _q1);                               // local -Y follows hip->knee
+    aim(_a, _b, _q1, true);                               // local -Y follows hip->knee
     if (roll) _q1.multiply(_qt.setFromAxisAngle(_yv.set(0, 1, 0), roll));
     hip.quaternion.copy(_q1);
-    knee.quaternion.setFromAxisAngle(_x.set(1, 0, 0), alpha - Math.PI); // bend toward the pole
+    knee.quaternion.setFromAxisAngle(_x.set(1, 0, 0), Math.PI - alpha); // bend toward the pole
     return alpha;
   }
 

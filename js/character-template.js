@@ -215,6 +215,7 @@ var CharacterTemplate = (function () {
       return sg;
     }
     function flareSkirt(parent, topY, hemY, topR, hemR, material, cloth) {
+      cloth = null; // one-piece garment: the split cloth hem broke into slats and let legs through
       var pts = [];
       var steps = 6;
       var cutY = cloth ? cloth.cutY : hemY;
@@ -308,7 +309,7 @@ var CharacterTemplate = (function () {
       var lg = skirtGroup(0.94);
       var lungiTex = Textures.checked(cfg.lungiBase || "#3f7a4e", cfg.lungiLine || "#2c5a38", 32);
       var lungiMat = new THREE.MeshStandardMaterial({ map: lungiTex, roughness: 0.95, side: THREE.DoubleSide });
-      var lungiCut = -0.30;
+      var lungiCut = -0.62;
       var lungi = cyl(lg, 0.228 * build, 0.252 * build, -lungiCut - 0.01, lungiMat, 0, (-0.01 + lungiCut) / 2, 0, 0, 0, 0, true, true);
       lungi.scale.set(1.08, 1, 0.9);
 
@@ -323,7 +324,7 @@ var CharacterTemplate = (function () {
       (function () { // cloth plan for the swinging part of the lungi
         var rows = 4, ring = [], span = -0.01 - (-0.625), dy = (lungiCut - (-0.625)) / (rows - 1);
         for (var i = 0; i < rows; i++) { var y = lungiCut - dy * i; var t = clamp((-0.01 - y) / span, 0, 1); ring.push({ r: lerp(0.248, 0.272, t) * build, y: y }); }
-        c._clothPlan = { rows: rows, cols: 22, ring: ring, material: lungiMat, ex: 1.08, ez: 0.9, amp: 0.04, waves: 9, low: -0.9, hide: [lungiHem] };
+        if (0) c._clothPlan = { rows: rows, cols: 22, ring: ring, material: lungiMat, ex: 1.08, ez: 0.9, amp: 0.04, waves: 9, low: -0.9, hide: [lungiHem] };
       })();
       addShirtDetails(torso, cfg, topMat);
     } else if (cfg.outfit === "panjabi") {
@@ -336,7 +337,7 @@ var CharacterTemplate = (function () {
       pHemBand.scale.set(1.06, 1, 0.92);
       pHem = tor(pg, 0.325 * build, 0.017, mat(cfg.hemColor || 0xc9a24e, 0.55, 0.3), 0, -0.92, 0, Math.PI / 2);
       pHem.scale.set(1.06, 0.92, 1);
-      c._clothPlan.hide.push(pHemBand, pHem);
+      if (c._clothPlan) c._clothPlan.hide.push(pHemBand, pHem);
       c.hem = pHem;
       tor(torso, 0.098, 0.030, clothMat(cfg.hemColor || 0xc9a24e), 0, 0.575, 0, Math.PI / 2); // collar band
       box(torso, 0.085, 0.46, 0.022, clothMat(shade(cfg.topColor, 0.92).getHex()), 0, 0.34, 0.185 * build, 0.04); // placket
@@ -663,24 +664,25 @@ var CharacterTemplate = (function () {
       var beardColor = cfg.greyBeard ? 0xcac6be : (cfg.beardColor || 0x2e2018);
       var beardMat = mat(beardColor, 0.92);
       var beardMat2 = mat(shade(beardColor, cfg.greyBeard ? 0.88 : 1.3).getHex(), 0.92);
-      sph(headInner, 0.118, beardMat, 0, cfg.greyBeard ? -0.055 : -0.018, 0.062,
-        0.88, cfg.greyBeard ? 1.30 : 0.98, 0.82, true);
+      // one smooth beard that follows the jaw, dipping under the mouth
+      var bg = new THREE.PlaneGeometry(1, 1, 64, 16), bp = bg.attributes.position, bn = bg.attributes.normal;
+      var tops = [[0, .76], [14, .75], [28, .69], [45, .64], [70, .56], [90, .50], [106, .49]];
+      for (var bi = 0; bi < bp.count; bi++) {
+        var deg = bp.getX(bi) * 212, phi = deg * Math.PI / 180, v = 0.5 - bp.getY(bi), top = .49, d = Math.abs(deg);
+        for (var k = 1; k < tops.length; k++) if (d <= tops[k][0]) { top = lerp(tops[k - 1][1], tops[k][1], (d - tops[k - 1][0]) / (tops[k][0] - tops[k - 1][0])); break; }
+        var th = Math.PI * lerp(top, 0.95 - 0.13 * d / 106, v);
+        var sx = Math.sin(th) * Math.sin(phi), sy = Math.cos(th), sz = Math.sin(th) * Math.cos(phi);
+        var kk = Math.max(0, -sy), narrow = 1 - (child ? 0.30 : 0.20) * kk * kk;
+        var rad = 0.1775 + 0.006 * Math.sin(Math.PI * v);
+        var drop = (cfg.greyBeard ? 0.085 : 0.012) * v * Math.max(0, Math.cos(phi));
+        bp.setXYZ(bi, sx * rad * narrow * 0.94, 0.14 + (sy * rad * (1 + 0.08 * kk) - drop) * 1.06, sz * rad * (1 - 0.06 * kk * kk) * 0.96);
+        bn.setXYZ(bi, sx, sy, sz);
+      }
+      var beardShell = beardMat.clone(); beardShell.side = THREE.DoubleSide;
+      add(headInner, new THREE.Mesh(bg, beardShell), 0, 0, 0, 1, 1, 1, 0, 0, 0, true);
       [-1, 1].forEach(function (sd) {
-        sph(headInner, 0.072, beardMat, sd * 0.092, 0.038, 0.062, 0.72, 1.15, 0.85); // jaw sides
-        cap(headInner, 0.020, 0.075, beardMat2, sd * 0.128, 0.115, 0.045, 0.1, 0, sd * 0.12); // cheek line
         cap(headInner, 0.016, 0.052, beardMat, sd * 0.040, 0.088, 0.158, 0.25, sd * -0.25, Math.PI / 2 + sd * 0.38); // moustache wing
       });
-      if (cfg.greyBeard) {
-        var point = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.24, 14), beardMat2);
-        add(headInner, point, 0, -0.235, 0.055, 0.9, 1, 0.78, Math.PI, 0, 0, true);
-        for (var bs = -2; bs <= 2; bs++) {
-          strand(bs * 0.032, -0.14 - Math.abs(bs) * 0.012, 0.128 - Math.abs(bs) * 0.012, 0.15, bs * 0.10, 0.12, beardMat2);
-        }
-      } else {
-        for (var bs2 = -2; bs2 <= 2; bs2++) {
-          cap(headInner, 0.011, 0.07, beardMat2, bs2 * 0.034, -0.055, 0.135 - Math.abs(bs2) * 0.014, 0.15, 0, bs2 * 0.12);
-        }
-      }
     }
 
     /* ---- glasses with temples + glass ---- */

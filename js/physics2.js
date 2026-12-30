@@ -178,7 +178,7 @@ var CharPhysics = (function () {
     }
 
     /* grey beard tip */
-    if (cfg.greyBeard) {
+    if (false) { // beard is one mesh now
       var cone = null;
       c.headInner.traverse(function (o) { if (!cone && o.isMesh && o.geometry.type === "ConeGeometry") cone = o; });
       if (cone) {
