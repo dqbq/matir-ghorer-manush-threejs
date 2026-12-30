@@ -4,7 +4,7 @@
    Mud house (left) vs Kader's rich house (right), modern gate,
    motorcycle, confrontation at the gate. 70s, 9:16.            */
 var Scene02 = (function () {
-  var DURATION = 70;
+  var DURATION = 46.01;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf3cf9f, 22, 60);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -121,16 +121,16 @@ var Scene02 = (function () {
 
   /* ---- dialogue / subtitles ---- */
   var SUBS = [
-    { who: "রফিক", color: "#9fd8ff", text: "আব্বা, এবার বাড়ির সামনে গেটটা একটু আধুনিক করতে হবে। পুরোনো ডিজাইন ভালো লাগে না।", a: 12, b: 17, sp: "rafik" },
-    { who: "কাদের", color: "#ffb27f", text: "ঠিক আছে। আগামী সপ্তাহে মিস্ত্রি ডাকব।", a: 17.5, b: 20, sp: "kader" },
-    { who: "কাদের", color: "#ffb27f", text: "ও রহিম! এদিকে আয়।", a: 28, b: 30, sp: "kader" },
-    { who: "রহিম", color: "#ffd27f", text: "জি ভাই, বলেন।", a: 30.5, b: 32, sp: "rahim" },
-    { who: "কাদের", color: "#ffb27f", text: "কী খবর? কাজকর্ম কেমন চলছে?", a: 33, b: 36, sp: "kader" },
-    { who: "রহিম", color: "#ffd27f", text: "এই তো ভাই, দিন চলে যাচ্ছে।", a: 36.5, b: 39, sp: "rahim" },
-    { who: "কাদের", color: "#ffb27f", text: "তোর জমিজমার কী হলো? এখনো কিছু করতে পারলি না?", a: 40, b: 44, sp: "kader" },
-    { who: "রহিম", color: "#ffd27f", text: "বাবার রেখে যাওয়া জমির ওই অংশটা নিয়ে তো ভাই, অনেক ঝামেলা।", a: 44.5, b: 49, sp: "rahim" },
-    { who: "কাদের", color: "#ffb27f", text: "আরে, এত বছর হয়ে গেল! নিজেরা কিছু করতে পারিস না?", a: 50, b: 54, sp: "kader" },
-    { who: "রফিক", color: "#9fd8ff", text: "চাচা, আপনাদের তো সবসময় সমস্যাই লেগে থাকে!", a: 56, b: 59, sp: "rafik" }
+    { who: "রফিক", color: "#9fd8ff", text: "আব্বা, এবার বাড়ির সামনে গেটটা একটু আধুনিক করতে হবে। পুরোনো ডিজাইন ভালো লাগে না।", a: 3.5, b: 8.27, sp: "rafik" },
+    { who: "কাদের", color: "#ffb27f", text: "ঠিক আছে। আগামী সপ্তাহে মিস্ত্রি ডাকব।", a: 8.77, b: 11.2, sp: "kader" },
+    { who: "কাদের", color: "#ffb27f", text: "ও রহিম! এদিকে আয়।", a: 13.0, b: 14.95, sp: "kader" },
+    { who: "রহিম", color: "#ffd27f", text: "জি ভাই, বলেন।", a: 15.45, b: 16.95, sp: "rahim" },
+    { who: "কাদের", color: "#ffb27f", text: "কী খবর? কাজকর্ম কেমন চলছে?", a: 17.95, b: 20.42, sp: "kader" },
+    { who: "রহিম", color: "#ffd27f", text: "এই তো ভাই, দিন চলে যাচ্ছে।", a: 20.92, b: 23.2, sp: "rahim" },
+    { who: "কাদের", color: "#ffb27f", text: "তোর জমিজমার কী হলো? এখনো কিছু করতে পারলি না?", a: 24.2, b: 27.59, sp: "kader" },
+    { who: "রহিম", color: "#ffd27f", text: "বাবার রেখে যাওয়া জমির ওই অংশটা নিয়ে তো ভাই, অনেক ঝামেলা।", a: 28.09, b: 32.45, sp: "rahim" },
+    { who: "কাদের", color: "#ffb27f", text: "আরে, এত বছর হয়ে গেল! নিজেরা কিছু করতে পারিস না?", a: 33.45, b: 37.22, sp: "kader" },
+    { who: "রফিক", color: "#9fd8ff", text: "চাচা, আপনাদের তো সবসময় সমস্যাই লেগে থাকে!", a: 38.54, b: 41.51, sp: "rafik" }
   ];
 
   /* ---- movement curves + camera track ---- */
@@ -177,10 +177,21 @@ var Scene02 = (function () {
   }
 
   /* ---- timeline ---- */
-  function update(t, amb) {
+    var SUBS_OLD = [{a:12.0,b:17.0,sp:"rafik",text:"আব্বা, এবার বাড়ির সামনে গেটটা একটু আধুনিক করতে হবে। পুরোনো ডিজাইন ভালো লাগে না।"},{a:17.5,b:20.0,sp:"kader",text:"ঠিক আছে। আগামী সপ্তাহে মিস্ত্রি ডাকব।"},{a:28.0,b:30.0,sp:"kader",text:"ও রহিম! এদিকে আয়।"},{a:30.5,b:32.0,sp:"rahim",text:"জি ভাই, বলেন।"},{a:33.0,b:36.0,sp:"kader",text:"কী খবর? কাজকর্ম কেমন চলছে?"},{a:36.5,b:39.0,sp:"rahim",text:"এই তো ভাই, দিন চলে যাচ্ছে।"},{a:40.0,b:44.0,sp:"kader",text:"তোর জমিজমার কী হলো? এখনো কিছু করতে পারলি না?"},{a:44.5,b:49.0,sp:"rahim",text:"বাবার রেখে যাওয়া জমির ওই অংশটা নিয়ে তো ভাই, অনেক ঝামেলা।"},{a:50.0,b:54.0,sp:"kader",text:"আরে, এত বছর হয়ে গেল! নিজেরা কিছু করতে পারিস না?"},{a:56.0,b:59.0,sp:"rafik",text:"চাচা, আপনাদের তো সবসময় সমস্যাই লেগে থাকে!"}];
+  var MAP_OLD = [0.0, 12.0, 17.0, 17.5, 20.0, 28.0, 30.0, 30.5, 32.0, 33.0, 36.0, 36.5, 39.0, 40.0, 44.0, 44.5, 49.0, 50.0, 54.0, 56.0, 59.0, 70.0], MAP_NEW = [0.0, 3.5, 8.27, 8.77, 11.2, 13.0, 14.95, 15.45, 16.95, 17.95, 20.42, 20.92, 23.2, 24.2, 27.59, 28.09, 32.45, 33.45, 37.22, 38.54, 41.51, 46.01];
+  function mapT(t) { // tight cut: no dead gaps, 70.0s story in 46.01s
+    if (t <= 0) return 0;
+    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
+      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
+      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
+    }
+    return MAP_OLD[MAP_OLD.length - 1];
+  }
+  function update(tRaw, amb) {
+    var t = mapT(Math.min(tRaw, DURATION));
     var speakerNow = null;
-    for (var si = 0; si < SUBS.length; si++) {
-      if (t >= SUBS[si].a && t <= SUBS[si].b) { speakerNow = SUBS[si].sp; break; }
+    for (var si = 0; si < SUBS_OLD.length; si++) {
+      if (t >= SUBS_OLD[si].a && t <= SUBS_OLD[si].b) { speakerNow = SUBS_OLD[si].sp; break; }
     }
     var laugh = seg(t, 54.2, 54.8) * (1 - seg(t, 59.5, 60.5)); // Kader laughs at Rafik's line
 
@@ -272,7 +283,7 @@ var Scene02 = (function () {
       t >= 54 && t < 60 ? -0.65 : -0.05,
       forced > 0.3 ? 0.45 : (t >= 50 ? -0.75 : (speakerNow === "rahim" ? 0.1 : -0.2)));
 
-    SUBS.forEach(function (sub) {
+    SUBS_OLD.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b) Pose.viseme({ kader: kader, rafik: rafik, rahim: rahim }[sub.sp], sub, t);
     });
 
@@ -280,5 +291,5 @@ var Scene02 = (function () {
     animated.forEach(function (fn) { fn(amb); });
   }
 
-  return { scene: scene, camera: camera, cast: { kader: kader, rafik: rafik, rahim: rahim }, SUBS: SUBS, DURATION: DURATION, update: update };
+  return { scene: scene, camera: camera, cast: { kader: kader, rafik: rafik, rahim: rahim }, SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
 })();

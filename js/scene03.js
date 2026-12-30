@@ -4,7 +4,7 @@
    Kader's uthan feast: long tables, guests eating, string lights.
    Rahim's family arrives, is never seated, leaves in silence. 80s. */
 var Scene03 = (function () {
-  var DURATION = 80;
+  var DURATION = 40.14;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf3cf9f, 22, 60);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -268,14 +268,14 @@ var Scene03 = (function () {
 
   /* ---- dialogue / subtitles ---- */
   var SUBS = [
-    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আজকে অনেক মজার খাবার হবে, তাই না?", a: 10, b: 13, sp: "mitu" },
-    { who: "রহিম", color: "#ffd27f", text: "হ্যাঁ মা, তোর বড় চাচার বাড়িতে দাওয়াত।", a: 13.5, b: 16, sp: "rahim" },
-    { who: "কাদের", color: "#ffb27f", text: "আরে রহিম, এসেছিস? বস বস।", a: 20, b: 23, sp: "kader" },
-    { who: "রফিক", color: "#9fd8ff", text: "আমার চাচা... খুব সাধারণ মানুষ। আমাদের লাইফস্টাইল একদম আলাদা।", a: 30, b: 35, sp: "rafik" },
-    { who: "মিতু", color: "#ffb3c1", text: "মা, সবাই খাচ্ছে... আমরা খাব না?", a: 45, b: 48, sp: "mitu" },
-    { who: "আমেনা", color: "#7fe3d0", text: "একটু অপেক্ষা কর মা, ডাকবে।", a: 48.5, b: 51, sp: "amena" },
-    { who: "মহিলা", color: "#e8b4ff", text: "আপনারা পরে বসুন, এখন জায়গা নেই।", a: 54, b: 57, sp: "mohila" },
-    { who: "রহিম", color: "#ffd27f", text: "চল মা। সব জায়গায় সবাইকে সমান চোখে দেখা হয় না।", a: 62, b: 67, sp: "rahim" }
+    { who: "মিতু", color: "#ffb3c1", text: "বাবা, আজকে অনেক মজার খাবার হবে, তাই না?", a: 3.5, b: 5.15, sp: "mitu" },
+    { who: "রহিম", color: "#ffd27f", text: "হ্যাঁ মা, তোর বড় চাচার বাড়িতে দাওয়াত।", a: 5.65, b: 8.04, sp: "rahim" },
+    { who: "কাদের", color: "#ffb27f", text: "আরে রহিম, এসেছিস? বস বস।", a: 9.6, b: 12.31, sp: "kader" },
+    { who: "রফিক", color: "#9fd8ff", text: "আমার চাচা... খুব সাধারণ মানুষ। আমাদের লাইফস্টাইল একদম আলাদা।", a: 14.11, b: 18.89, sp: "rafik" },
+    { who: "মিতু", color: "#ffb3c1", text: "মা, সবাই খাচ্ছে... আমরা খাব না?", a: 20.69, b: 22.38, sp: "mitu" },
+    { who: "আমেনা", color: "#7fe3d0", text: "একটু অপেক্ষা কর মা, ডাকবে।", a: 22.88, b: 25.32, sp: "amena" },
+    { who: "মহিলা", color: "#e8b4ff", text: "আপনারা পরে বসুন, এখন জায়গা নেই।", a: 26.76, b: 29.56, sp: "mohila" },
+    { who: "রহিম", color: "#ffd27f", text: "চল মা। সব জায়গায় সবাইকে সমান চোখে দেখা হয় না।", a: 31.24, b: 35.64, sp: "rahim" }
   ];
 
   /* ---- movement: family in through gate, aside, out again ---- */
@@ -371,10 +371,21 @@ var Scene03 = (function () {
   }
 
   /* ---- timeline ---- */
-  function update(t, amb) {
+    var SUBS_OLD = [{a:10.0,b:13.0,sp:"mitu",text:"বাবা, আজকে অনেক মজার খাবার হবে, তাই না?"},{a:13.5,b:16.0,sp:"rahim",text:"হ্যাঁ মা, তোর বড় চাচার বাড়িতে দাওয়াত।"},{a:20.0,b:23.0,sp:"kader",text:"আরে রহিম, এসেছিস? বস বস।"},{a:30.0,b:35.0,sp:"rafik",text:"আমার চাচা... খুব সাধারণ মানুষ। আমাদের লাইফস্টাইল একদম আলাদা।"},{a:45.0,b:48.0,sp:"mitu",text:"মা, সবাই খাচ্ছে... আমরা খাব না?"},{a:48.5,b:51.0,sp:"amena",text:"একটু অপেক্ষা কর মা, ডাকবে।"},{a:54.0,b:57.0,sp:"mohila",text:"আপনারা পরে বসুন, এখন জায়গা নেই।"},{a:62.0,b:67.0,sp:"rahim",text:"চল মা। সব জায়গায় সবাইকে সমান চোখে দেখা হয় না।"}];
+  var MAP_OLD = [0.0, 10.0, 13.0, 13.5, 16.0, 20.0, 23.0, 30.0, 35.0, 45.0, 48.0, 48.5, 51.0, 54.0, 57.0, 62.0, 67.0, 80.0], MAP_NEW = [0.0, 3.5, 5.15, 5.65, 8.04, 9.6, 12.31, 14.11, 18.89, 20.69, 22.38, 22.88, 25.32, 26.76, 29.56, 31.24, 35.64, 40.14];
+  function mapT(t) { // tight cut: no dead gaps, 80.0s story in 40.14s
+    if (t <= 0) return 0;
+    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
+      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
+      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
+    }
+    return MAP_OLD[MAP_OLD.length - 1];
+  }
+  function update(tRaw, amb) {
+    var t = mapT(Math.min(tRaw, DURATION));
     var speakerNow = null;
-    for (var si = 0; si < SUBS.length; si++) {
-      if (t >= SUBS[si].a && t <= SUBS[si].b) { speakerNow = SUBS[si].sp; break; }
+    for (var si = 0; si < SUBS_OLD.length; si++) {
+      if (t >= SUBS_OLD[si].a && t <= SUBS_OLD[si].b) { speakerNow = SUBS_OLD[si].sp; break; }
     }
 
     /* family: walk in 2-16, stand aside, walk out 66-78 */
@@ -505,7 +516,7 @@ var Scene03 = (function () {
     Pose.talk(mohila, speakerNow === "mohila", amb, 9.0);
     Pose.face(mohila, amb, 9.0, -0.4, -0.2, speakerNow === "mohila" ? -0.1 : 0.35);
 
-    SUBS.forEach(function (sub) {
+    SUBS_OLD.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b) {
         Pose.viseme({ mitu: mitu, rahim: rahim, kader: kader, rafik: rafik,
                       amena: amena, mohila: mohila }[sub.sp], sub, t);
@@ -518,5 +529,5 @@ var Scene03 = (function () {
 
   return { scene: scene, camera: camera,
            cast: { rahim: rahim, amena: amena, mitu: mitu, kader: kader, rafik: rafik, mohila: mohila },
-           SUBS: SUBS, DURATION: DURATION, update: update };
+           SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
 })();

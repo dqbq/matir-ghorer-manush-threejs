@@ -2,7 +2,7 @@
 /* ================= Scene06 — পাশে মানুষ =================
    Composition + timeline only, same pattern as Scene05. Rahim feverish on a mat, neighbour Kashem brings medicine and refuses the money account. 90s. */
 var Scene06 = (function () {
-  var DURATION = 90;
+  var DURATION = 47.13;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xe8d9b8, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -165,7 +165,7 @@ var Scene06 = (function () {
     return c;
   }
   function speakerAt(t) {
-    for (var i = 0; i < SUBS.length; i++) if (t >= SUBS[i].a && t <= SUBS[i].b) return SUBS[i].sp;
+    for (var i = 0; i < SUBS_OLD.length; i++) if (t >= SUBS_OLD[i].a && t <= SUBS_OLD[i].b) return SUBS_OLD[i].sp;
     return null;
   }
   function poseCast(c, amb, ph, spk, sp, seatedFlag) {
@@ -192,7 +192,7 @@ var Scene06 = (function () {
     return amt;
   }
   function visemes(castMap, t) {
-    SUBS.forEach(function (sub) {
+    SUBS_OLD.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b && castMap[sub.sp]) Pose.viseme(castMap[sub.sp], sub, t);
     });
   }
@@ -269,14 +269,14 @@ var Scene06 = (function () {
   mitu.group.position.set(2.9, -0.24, -1.9); mitu.group.rotation.y = -0.7;
 
   var SUBS = [
-    { who: "আমেনা", color: "#7fe3d0", text: "ওগো, শুনছ? গা তো পুড়ে যাচ্ছে জ্বরে!", a: 12, b: 16, sp: "amena" },
-    { who: "সজীব", color: "#a8e6a1", text: "বাবা! বাবা, চোখ খোলো!", a: 18, b: 22, sp: "sojib" },
-    { who: "কাশেম", color: "#c9a86a", text: "ভাবি, চিন্তা কইরেন না। আমি ওষুধ নিয়ে আসছি।", a: 30, b: 35, sp: "kashem" },
-    { who: "আমেনা", color: "#7fe3d0", text: "কাশেম ভাই, টাকাটা আমি পরে দিয়ে দেব।", a: 42, b: 46, sp: "amena" },
-    { who: "কাশেম", color: "#c9a86a", text: "টাকার হিসাব পরে হবে ভাবি। মানুষ আগে, টাকা পরে।", a: 48, b: 54, sp: "kashem" },
-    { who: "রহিম", color: "#ffd27f", text: "কাশেম... তুই না থাকলে আজ...", a: 62, b: 67, sp: "rahim" },
-    { who: "কাশেম", color: "#c9a86a", text: "চুপ কর। বিশ্রাম নে। আমি আছি তো।", a: 69, b: 74, sp: "kashem" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "রক্তের সম্পর্ক না থাকলেও, কাশেম ছিল আসল আত্মীয়।", a: 80, b: 86, sp: "narrator" }
+    { who: "আমেনা", color: "#7fe3d0", text: "ওগো, শুনছ? গা তো পুড়ে যাচ্ছে জ্বরে!", a: 3.5, b: 7.04, sp: "amena" },
+    { who: "সজীব", color: "#a8e6a1", text: "বাবা! বাবা, চোখ খোলো!", a: 8.36, b: 11.17, sp: "sojib" },
+    { who: "কাশেম", color: "#c9a86a", text: "ভাবি, চিন্তা কইরেন না। আমি ওষুধ নিয়ে আসছি।", a: 12.97, b: 16.47, sp: "kashem" },
+    { who: "আমেনা", color: "#7fe3d0", text: "কাশেম ভাই, টাকাটা আমি পরে দিয়ে দেব।", a: 18.27, b: 21.15, sp: "amena" },
+    { who: "কাশেম", color: "#c9a86a", text: "টাকার হিসাব পরে হবে ভাবি। মানুষ আগে, টাকা পরে।", a: 22.47, b: 26.56, sp: "kashem" },
+    { who: "রহিম", color: "#ffd27f", text: "কাশেম... তুই না থাকলে আজ...", a: 28.36, b: 31.6, sp: "rahim" },
+    { who: "কাশেম", color: "#c9a86a", text: "চুপ কর। বিশ্রাম নে। আমি আছি তো।", a: 32.92, b: 36.06, sp: "kashem" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "রক্তের সম্পর্ক না থাকলেও, কাশেম ছিল আসল আত্মীয়।", a: 37.86, b: 42.63, sp: "narrator" }
   ];
   var CAM_KEYS = [
     { t: 0,  p: [0.4, 2.8, 7.4],   l: [-0.7, 0.9, -0.4] },
@@ -291,7 +291,18 @@ var Scene06 = (function () {
   ];
   var CAST = { rahim: rahim, amena: amena, sojib: sojib, kashem: kashem, mitu: mitu };
 
-  function update(t, amb) {
+    var SUBS_OLD = [{a:12.0,b:16.0,sp:"amena",text:"ওগো, শুনছ? গা তো পুড়ে যাচ্ছে জ্বরে!"},{a:18.0,b:22.0,sp:"sojib",text:"বাবা! বাবা, চোখ খোলো!"},{a:30.0,b:35.0,sp:"kashem",text:"ভাবি, চিন্তা কইরেন না। আমি ওষুধ নিয়ে আসছি।"},{a:42.0,b:46.0,sp:"amena",text:"কাশেম ভাই, টাকাটা আমি পরে দিয়ে দেব।"},{a:48.0,b:54.0,sp:"kashem",text:"টাকার হিসাব পরে হবে ভাবি। মানুষ আগে, টাকা পরে।"},{a:62.0,b:67.0,sp:"rahim",text:"কাশেম... তুই না থাকলে আজ..."},{a:69.0,b:74.0,sp:"kashem",text:"চুপ কর। বিশ্রাম নে। আমি আছি তো।"},{a:80.0,b:86.0,sp:"narrator",text:"রক্তের সম্পর্ক না থাকলেও, কাশেম ছিল আসল আত্মীয়।"}];
+  var MAP_OLD = [0.0, 12.0, 16.0, 18.0, 22.0, 30.0, 35.0, 42.0, 46.0, 48.0, 54.0, 62.0, 67.0, 69.0, 74.0, 80.0, 86.0, 90.0], MAP_NEW = [0.0, 3.5, 7.04, 8.36, 11.17, 12.97, 16.47, 18.27, 21.15, 22.47, 26.56, 28.36, 31.6, 32.92, 36.06, 37.86, 42.63, 47.13];
+  function mapT(t) { // tight cut: no dead gaps, 90.0s story in 47.13s
+    if (t <= 0) return 0;
+    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
+      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
+      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
+    }
+    return MAP_OLD[MAP_OLD.length - 1];
+  }
+  function update(tRaw, amb) {
+    var t = mapT(Math.min(tRaw, DURATION));
     var spk = speakerAt(t);
     /* Rahim: feverish stillness, shallow breath, weak head lift at his line */
     Pose.idle(rahim, amb * 0.35, 4.0);
@@ -369,5 +380,5 @@ var Scene06 = (function () {
     animated.forEach(function (fn) { fn(amb); });
   }
 
-  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update };
+  return { scene: scene, camera: camera, cast: CAST, SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
 })();

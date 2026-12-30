@@ -388,5 +388,5 @@ var Scene04 = (function () {
 
   return { scene: scene, camera: camera,
            cast: { rahim: rahim, amena: amena, mitu: mitu },
-           SUBS: SUBS, DURATION: DURATION, update: update };
+           SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
 })();

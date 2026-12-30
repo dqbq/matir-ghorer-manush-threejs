@@ -5,7 +5,7 @@
    pot, warm lamp against blue-grey night, Sojib's exam form needs
    800 taka, Rahim counts 120, Amena offers her earrings. 90s. */
 var Scene05 = (function () {
-  var DURATION = 90;
+  var DURATION = 56.54;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x1c2638, 14, 46);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 160);
@@ -179,14 +179,14 @@ var Scene05 = (function () {
 
   /* ---- dialogue / subtitles ---- */
   var SUBS = [
-    { who: "সজীব", color: "#a8e6a1", text: "বাবা, পরীক্ষার ফরম ফিলাপের জন্য আটশো টাকা লাগবে। কালই শেষ দিন।", a: 14, b: 20, sp: "sojib" },
-    { who: "রহিম", color: "#ffd27f", text: "আটশো টাকা... হাতে তো মাত্র একশো বিশ টাকা আছে।", a: 22, b: 26, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "আমার কানের দুল দুটো বিক্রি করে দাও। ছেলের পড়া থামবে না।", a: 34, b: 39, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "তোমার শেষ সম্বলটুকুও যাবে?", a: 41, b: 46, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "সম্বল গেলে আবার হবে। ছেলের ভবিষ্যৎ গেলে আর ফিরবে না।", a: 48, b: 53, sp: "amena" },
-    { who: "সজীব", color: "#a8e6a1", text: "মা, তোমার দুল বিক্রি করতে হবে না। আমি টিউশনি করে...", a: 60, b: 65, sp: "sojib" },
-    { who: "রহিম", color: "#ffd27f", text: "তুই শুধু পড়। টাকার চিন্তা আমার। বাবা থাকতে ছেলের স্বপ্ন থামবে না।", a: 67, b: 73, sp: "rahim" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "বৃষ্টি পড়ছিল ফুটো চাল দিয়ে। কিন্তু সেই রাতে ঘরটা ছিল আশায় ভরা।", a: 80, b: 87, sp: "narrator" }
+    { who: "সজীব", color: "#a8e6a1", text: "বাবা, পরীক্ষার ফরম ফিলাপের জন্য আটশো টাকা লাগবে। কালই শেষ দিন।", a: 3.5, b: 9.14, sp: "sojib" },
+    { who: "রহিম", color: "#ffd27f", text: "আটশো টাকা... হাতে তো মাত্র একশো বিশ টাকা আছে।", a: 10.46, b: 14.32, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "আমার কানের দুল দুটো বিক্রি করে দাও। ছেলের পড়া থামবে না।", a: 16.12, b: 20.57, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "তোমার শেষ সম্বলটুকুও যাবে?", a: 21.89, b: 24.69, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "সম্বল গেলে আবার হবে। ছেলের ভবিষ্যৎ গেলে আর ফিরবে না।", a: 26.01, b: 30.55, sp: "amena" },
+    { who: "সজীব", color: "#a8e6a1", text: "মা, তোমার দুল বিক্রি করতে হবে না। আমি টিউশনি করে...", a: 32.35, b: 37.04, sp: "sojib" },
+    { who: "রহিম", color: "#ffd27f", text: "তুই শুধু পড়। টাকার চিন্তা আমার। বাবা থাকতে ছেলের স্বপ্ন থামবে না।", a: 38.36, b: 44.02, sp: "rahim" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "বৃষ্টি পড়ছিল ফুটো চাল দিয়ে। কিন্তু সেই রাতে ঘরটা ছিল আশায় ভরা।", a: 45.82, b: 52.04, sp: "narrator" }
   ];
 
   var CAM_KEYS = [
@@ -235,10 +235,21 @@ var Scene05 = (function () {
   }
 
   /* ---- timeline ---- */
-  function update(t, amb) {
+    var SUBS_OLD = [{a:14.0,b:20.0,sp:"sojib",text:"বাবা, পরীক্ষার ফরম ফিলাপের জন্য আটশো টাকা লাগবে। কালই শেষ দিন।"},{a:22.0,b:26.0,sp:"rahim",text:"আটশো টাকা... হাতে তো মাত্র একশো বিশ টাকা আছে।"},{a:34.0,b:39.0,sp:"amena",text:"আমার কানের দুল দুটো বিক্রি করে দাও। ছেলের পড়া থামবে না।"},{a:41.0,b:46.0,sp:"rahim",text:"তোমার শেষ সম্বলটুকুও যাবে?"},{a:48.0,b:53.0,sp:"amena",text:"সম্বল গেলে আবার হবে। ছেলের ভবিষ্যৎ গেলে আর ফিরবে না।"},{a:60.0,b:65.0,sp:"sojib",text:"মা, তোমার দুল বিক্রি করতে হবে না। আমি টিউশনি করে..."},{a:67.0,b:73.0,sp:"rahim",text:"তুই শুধু পড়। টাকার চিন্তা আমার। বাবা থাকতে ছেলের স্বপ্ন থামবে না।"},{a:80.0,b:87.0,sp:"narrator",text:"বৃষ্টি পড়ছিল ফুটো চাল দিয়ে। কিন্তু সেই রাতে ঘরটা ছিল আশায় ভরা।"}];
+  var MAP_OLD = [0.0, 14.0, 20.0, 22.0, 26.0, 34.0, 39.0, 41.0, 46.0, 48.0, 53.0, 60.0, 65.0, 67.0, 73.0, 80.0, 87.0, 90.0], MAP_NEW = [0.0, 3.5, 9.14, 10.46, 14.32, 16.12, 20.57, 21.89, 24.69, 26.01, 30.55, 32.35, 37.04, 38.36, 44.02, 45.82, 52.04, 56.54];
+  function mapT(t) { // tight cut: no dead gaps, 90.0s story in 56.54s
+    if (t <= 0) return 0;
+    for (var i = 1; i < MAP_NEW.length; i++) if (t <= MAP_NEW[i]) {
+      var u = (t - MAP_NEW[i-1]) / (MAP_NEW[i] - MAP_NEW[i-1]);
+      return MAP_OLD[i-1] + u * (MAP_OLD[i] - MAP_OLD[i-1]);
+    }
+    return MAP_OLD[MAP_OLD.length - 1];
+  }
+  function update(tRaw, amb) {
+    var t = mapT(Math.min(tRaw, DURATION));
     var speakerNow = null;
-    for (var si = 0; si < SUBS.length; si++) {
-      if (t >= SUBS[si].a && t <= SUBS[si].b) { speakerNow = SUBS[si].sp; break; }
+    for (var si = 0; si < SUBS_OLD.length; si++) {
+      if (t >= SUBS_OLD[si].a && t <= SUBS_OLD[si].b) { speakerNow = SUBS_OLD[si].sp; break; }
     }
     var cast = [
       { c: rahim, ph: 4.0, sp: "rahim" },
@@ -307,7 +318,7 @@ var Scene05 = (function () {
     Pose.face(amena, amb, 5.2, -0.3, -0.1, -0.5 + hope * 0.95);
     Pose.face(rahim, amb, 4.0, -0.25, -0.1, -0.6 + hope * 1.1);
 
-    SUBS.forEach(function (sub) {
+    SUBS_OLD.forEach(function (sub) {
       if (t >= sub.a && t <= sub.b && sub.sp !== "narrator") {
         Pose.viseme({ sojib: sojib, rahim: rahim, amena: amena }[sub.sp], sub, t);
       }
@@ -325,5 +336,5 @@ var Scene05 = (function () {
 
   return { scene: scene, camera: camera,
            cast: { rahim: rahim, amena: amena, sojib: sojib, mitu: mitu },
-           SUBS: SUBS, DURATION: DURATION, update: update };
+           SUBS: SUBS, DURATION: DURATION, update: update, mapT: mapT };
 })();

@@ -6,6 +6,7 @@
     var update = S.update, cam = S.camera, at = new THREE.Vector3(), p = new THREE.Vector3(), l = new THREE.Vector3(), v = new THREE.Vector3();
     S.update = function (t, amb) {
       update(t, amb);
+      t = S.mapT ? S.mapT(Math.min(t, S.DURATION)) : t; // shot list is on the old timeline
       if (extra) extra(t, amb);
       shots.forEach(function (s) {
         if (t < s[0] || t >= s[1]) return;
