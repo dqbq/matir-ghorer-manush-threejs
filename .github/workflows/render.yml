@@ -22,7 +22,7 @@ jobs:
           python3 -m http.server 8931 &
           sleep 2
           case "${{ inputs.scene }}" in
-            2) DUR=70;; 3) DUR=80;; 4) DUR=37;; 5|6|7|8) DUR=90;; 9) DUR=100;; 10) DUR=95;; *) DUR=60;;
+            2) DUR=70;; 3) DUR=80;; 4) DUR=37;; 5) DUR=50.95;; 6) DUR=42.74;; 7) DUR=34.33;; 8) DUR=34.52;; 9) DUR=49.23;; 10) DUR=46.49;; *) DUR=60;;
           esac
           START=$(python3 -c "print($DUR*${{ matrix.shard }}/14)")
           END=$(python3 -c "print($DUR*(${{ matrix.shard }}+1)/14)")
@@ -44,7 +44,7 @@ jobs:
         run: |
           ls allframes | wc -l
           case "${{ inputs.scene }}" in
-            2) DUR=70;; 3) DUR=80;; 4) DUR=37;; 5|6|7|8) DUR=90;; 9) DUR=100;; 10) DUR=95;; *) DUR=60;;
+            2) DUR=70;; 3) DUR=80;; 4) DUR=37;; 5) DUR=50.95;; 6) DUR=42.74;; 7) DUR=34.33;; 8) DUR=34.52;; 9) DUR=49.23;; 10) DUR=46.49;; *) DUR=60;;
           esac
           NN=$(printf %02d ${{ inputs.scene }})
           AUD=audio/scene$NN-full.mp3

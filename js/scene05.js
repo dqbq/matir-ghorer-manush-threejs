@@ -3,9 +3,9 @@
    Composition + timeline only, same pattern as Scene04.
    Rainy night inside the mud house: leaking tin roof drips into a
    pot, warm lamp against blue-grey night, Sojib's exam form needs
-   800 taka, Rahim counts 120, Amena offers her earrings. 90s. */
+   800 taka, Rahim counts 120, Amena offers her earrings. 50.95s, approved v4 voice. */
 var Scene05 = (function () {
-  var DURATION = 90;
+  var DURATION = 50.95;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x1c2638, 14, 46);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 160);
@@ -130,7 +130,7 @@ var Scene05 = (function () {
   /* ---- leaking roof: drip pot under the hole, drops all night ---- */
   var dripPot = add(Props.DripPot(), -1.7, 0, -0.95);
   var dripTimes = [];
-  for (var dt2 = 1.2; dt2 < 90; dt2 += 2.3) dripTimes.push(dt2);
+  for (var dt2 = 1.2; dt2 < 51; dt2 += 2.3) dripTimes.push(dt2);
   // dark wet stain around the pot
   var stain = new THREE.Mesh(new THREE.CircleGeometry(0.62, 22),
     new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.25 }));
@@ -179,27 +179,27 @@ var Scene05 = (function () {
 
   /* ---- dialogue / subtitles ---- */
   var SUBS = [
-    { who: "সজীব", color: "#a8e6a1", text: "বাবা, পরীক্ষার ফরম ফিলাপের জন্য আটশো টাকা লাগবে। কালই শেষ দিন।", a: 14, b: 20, sp: "sojib" },
-    { who: "রহিম", color: "#ffd27f", text: "আটশো টাকা... হাতে তো মাত্র একশো বিশ টাকা আছে।", a: 22, b: 26, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "আমার কানের দুল দুটো বিক্রি করে দাও। ছেলের পড়া থামবে না।", a: 34, b: 39, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "তোমার শেষ সম্বলটুকুও যাবে?", a: 41, b: 46, sp: "rahim" },
-    { who: "আমেনা", color: "#7fe3d0", text: "সম্বল গেলে আবার হবে। ছেলের ভবিষ্যৎ গেলে আর ফিরবে না।", a: 48, b: 53, sp: "amena" },
-    { who: "সজীব", color: "#a8e6a1", text: "মা, তোমার দুল বিক্রি করতে হবে না। আমি টিউশনি করে...", a: 60, b: 65, sp: "sojib" },
-    { who: "রহিম", color: "#ffd27f", text: "তুই শুধু পড়। টাকার চিন্তা আমার। বাবা থাকতে ছেলের স্বপ্ন থামবে না।", a: 67, b: 73, sp: "rahim" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "বৃষ্টি পড়ছিল ফুটো চাল দিয়ে। কিন্তু সেই রাতে ঘরটা ছিল আশায় ভরা।", a: 80, b: 87, sp: "narrator" }
+    { who: "সজীব", color: "#a8e6a1", text: "বাবা, পরীক্ষার ফরম ফিলাপের জন্য আটশো টাকা লাগবে। কালই শেষ দিন।", a: 3, b: 8.62, sp: "sojib" },
+    { who: "রহিম", color: "#ffd27f", text: "আটশো টাকা... হাতে তো মাত্র একশো বিশ টাকা আছে।", a: 9.82, b: 13.4, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "আমার কানের দুল দুটো বিক্রি করে দাও। ছেলের পড়া থামবে না।", a: 14.61, b: 19.19, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "তোমার শেষ সম্বলটুকুও যাবে?", a: 20.39, b: 22.92, sp: "rahim" },
+    { who: "আমেনা", color: "#7fe3d0", text: "সম্বল গেলে আবার হবে। ছেলের ভবিষ্যৎ গেলে আর ফিরবে না।", a: 24.12, b: 28.19, sp: "amena" },
+    { who: "সজীব", color: "#a8e6a1", text: "মা, তোমার দুল বিক্রি করতে হবে না। আমি টিউশনি করে...", a: 29.39, b: 33.67, sp: "sojib" },
+    { who: "রহিম", color: "#ffd27f", text: "তুই শুধু পড়। টাকার চিন্তা আমার। বাবা থাকতে ছেলের স্বপ্ন থামবে না।", a: 34.86, b: 40.35, sp: "rahim" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "বৃষ্টি পড়ছিল ফুটো চাল দিয়ে। কিন্তু সেই রাতে ঘরটা ছিল আশায় ভরা।", a: 41.56, b: 48.25, sp: "narrator" }
   ];
 
   var CAM_KEYS = [
     { t: 0,  p: [0.4, 2.9, 7.6],   l: [-0.6, 1.15, -1.2] },
-    { t: 10, p: [0.2, 2.35, 6.2],  l: [-0.2, 1.0, -0.2] },
-    { t: 16, p: [-2.2, 1.95, 5.7], l: [-0.55, 0.85, 0.45] },
-    { t: 24, p: [2.1, 1.9, 5.6],   l: [0.45, 0.82, 0.1] },
-    { t: 36, p: [3.4, 1.9, 5.2],   l: [1.25, 0.88, 0.55] },
-    { t: 50, p: [3.0, 1.85, 5.5],   l: [1.05, 0.85, 0.35] },
-    { t: 62, p: [-2.5, 1.9, 5.6],  l: [-0.7, 0.85, 0.5] },
-    { t: 70, p: [1.0, 1.9, 5.8],  l: [-0.1, 0.88, 0.2] },
-    { t: 80, p: [0.3, 2.5, 6.6],   l: [-0.5, 1.1, -0.8] },
-    { t: 90, p: [0.2, 3.1, 8.0],   l: [-0.7, 1.25, -1.4] }
+    { t: 2.2, p: [0.2, 2.35, 6.2],  l: [-0.2, 1.0, -0.2] },
+    { t: 5, p: [-2.2, 1.95, 5.7], l: [-0.55, 0.85, 0.45] },
+    { t: 11, p: [2.1, 1.9, 5.6],   l: [0.45, 0.82, 0.1] },
+    { t: 16, p: [3.4, 1.9, 5.2],   l: [1.25, 0.88, 0.55] },
+    { t: 25, p: [3.0, 1.85, 5.5],   l: [1.05, 0.85, 0.35] },
+    { t: 31, p: [-2.5, 1.9, 5.6],  l: [-0.7, 0.85, 0.5] },
+    { t: 37, p: [1.0, 1.9, 5.8],  l: [-0.1, 0.88, 0.2] },
+    { t: 44, p: [0.3, 2.5, 6.6],   l: [-0.5, 1.1, -0.8] },
+    { t: 50.95, p: [0.2, 3.1, 8.0],   l: [-0.7, 1.25, -1.4] }
   ];
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -259,19 +259,19 @@ var Scene05 = (function () {
     Pose.face(mitu, amb, 6.1, 0, -0.4, 0.1);
 
     /* Sojib holds the form out, then lowers it as the silence grows */
-    var holdForm = seg(t, 12.5, 14) * (1 - seg(t, 27, 30));
+    var holdForm = seg(t, 0.8, 2.2) * (1 - seg(t, 13.8, 15.8));
     sojib.armR.sh.rotation.x = -0.85 * holdForm - 0.15;
     sojib.armR.el.rotation.x = -0.35 * holdForm - 0.3;
-    sojib.head.rotation.x = 0.14 - 0.18 * holdForm + seg(t, 27, 31) * 0.22; // bows after
-    if (t > 58 && t < 67) { // protest: leans toward mother, hand raised a little
-      var protest = seg(t, 59, 60.5) * (1 - seg(t, 65.5, 67));
+    sojib.head.rotation.x = 0.14 - 0.18 * holdForm + seg(t, 13.8, 16) * 0.22; // bows after
+    if (t > 28.5 && t < 34.9) { // protest: leans toward mother, hand raised a little
+      var protest = seg(t, 28.7, 29.6) * (1 - seg(t, 33.9, 34.9));
       sojib.torso.rotation.x = 0.06 + 0.14 * protest;
       sojib.armL.sh.rotation.x = -0.65 * protest;
       sojib.armL.el.rotation.x = -0.5 * protest;
       sojib.head.rotation.x = 0.05;
     }
     /* Rahim counts the notes/coins slowly, twice over, then stops */
-    var counting = seg(t, 20, 21.5) * (1 - seg(t, 31, 33));
+    var counting = seg(t, 8.8, 10) * (1 - seg(t, 13.2, 14.4));
     if (counting > 0.01) {
       rahim.torso.rotation.x = 0.06 + 0.20 * counting;
       rahim.head.rotation.x = 0.14 + 0.30 * counting;
@@ -281,7 +281,7 @@ var Scene05 = (function () {
       rahim.armL.el.rotation.x = -0.7 * counting;
     }
     /* Amena touches her earring as she offers it */
-    var offer = seg(t, 32.5, 34) * (1 - seg(t, 54, 56));
+    var offer = seg(t, 13.6, 14.6) * (1 - seg(t, 28.6, 29.6));
     if (offer > 0.01) {
       amena.armR.sh.rotation.x = -0.35 * offer;
       amena.armR.sh.rotation.z = 0.85 * offer;
@@ -290,11 +290,11 @@ var Scene05 = (function () {
       amena.head.rotation.x = 0.14 - 0.08 * offer;
     }
     /* Rahim turns to Amena for his question, then back to Sojib */
-    rahim.group.rotation.y = 0.5 + seg(t, 39, 41) * 0.55 * (1 - seg(t, 55, 58));
+    rahim.group.rotation.y = 0.5 + seg(t, 19.2, 20.4) * 0.55 * (1 - seg(t, 27.8, 29.2));
     rahim.head.rotation.x = counting > 0.01 ? rahim.head.rotation.x
-      : 0.14 - seg(t, 65, 67) * 0.12;
+      : 0.14 - seg(t, 33.8, 34.9) * 0.12;
     /* final reassurance: hand toward Sojib's shoulder, hopeful faces */
-    var reassure = seg(t, 66, 67.5);
+    var reassure = seg(t, 33.9, 34.9);
     if (reassure > 0.01) {
       rahim.armL.sh.rotation.x = -0.78 * reassure;
       rahim.armL.sh.rotation.z = -0.55 * reassure;
@@ -302,7 +302,7 @@ var Scene05 = (function () {
       rahim.torso.rotation.x = 0.06 + 0.08 * reassure;
       sojib.head.rotation.x = 0.14 - 0.16 * reassure;
     }
-    var hope = seg(t, 66, 76);
+    var hope = seg(t, 34, 42);
     Pose.face(sojib, amb, 2.6, 0.3, -0.1, -0.65 + hope * 1.15);
     Pose.face(amena, amb, 5.2, -0.3, -0.1, -0.5 + hope * 0.95);
     Pose.face(rahim, amb, 4.0, -0.25, -0.1, -0.6 + hope * 1.1);

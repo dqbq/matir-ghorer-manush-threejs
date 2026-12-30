@@ -68,17 +68,17 @@ var SCENES = {
   scene4: { mod: Scene04, label: "দৃশ্য ৪", title: "দৃশ্য ৪ — অপমান",
             cap: "অপমান · প্রায় ৩৭ সেকেন্ড", voice: "audio/scene04-full.mp3" },
   scene5: { mod: Scene05, label: "দৃশ্য ৫", title: "দৃশ্য ৫ — বৃষ্টির রাত",
-            cap: "বৃষ্টির রাত · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene05-full.mp3" },
+            cap: "বৃষ্টির রাত · প্রায় ৫১ সেকেন্ড", voice: "audio/scene05-full.mp3" },
   scene6: { mod: Scene06, label: "দৃশ্য ৬", title: "দৃশ্য ৬ — পাশে মানুষ",
-            cap: "পাশে মানুষ · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene06-full.mp3" },
+            cap: "পাশে মানুষ · প্রায় ৪৩ সেকেন্ড", voice: "audio/scene06-full.mp3" },
   scene7: { mod: Scene07, label: "দৃশ্য ৭", title: "দৃশ্য ৭ — কাদেরের কাছে সাহায্য",
-            cap: "কাদেরের কাছে সাহায্য · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene07-full.mp3" },
+            cap: "কাদেরের কাছে সাহায্য · প্রায় ৩৪ সেকেন্ড", voice: "audio/scene07-full.mp3" },
   scene8: { mod: Scene08, label: "দৃশ্য ৮", title: "দৃশ্য ৮ — ছেলের সিদ্ধান্ত",
-            cap: "ছেলের সিদ্ধান্ত · প্রায় ১ মিনিট ৩০ সেকেন্ড", voice: "audio/scene08-full.mp3" },
+            cap: "ছেলের সিদ্ধান্ত · প্রায় ৩৫ সেকেন্ড", voice: "audio/scene08-full.mp3" },
   scene9: { mod: Scene09, label: "দৃশ্য ৯", title: "দৃশ্য ৯ — সময় বদলায়",
-            cap: "সময় বদলায় · প্রায় ১ মিনিট ৪০ সেকেন্ড", voice: "audio/scene09-full.mp3" },
+            cap: "সময় বদলায় · প্রায় ৪৯ সেকেন্ড", voice: "audio/scene09-full.mp3" },
   scene10: { mod: Scene10, label: "দৃশ্য ১০", title: "দৃশ্য ১০ — আসল আত্মীয় কে?",
-            cap: "আসল আত্মীয় কে? · প্রায় ১ মিনিট ৩৫ সেকেন্ড", voice: "audio/scene10-full.mp3" }
+            cap: "আসল আত্মীয় কে? · প্রায় ৪৬ সেকেন্ড", voice: "audio/scene10-full.mp3" }
 };
 var DURATION = Scene01.DURATION, SUBS = Scene01.SUBS;
 var BN = "০১২৩৪৫৬৭৮৯";

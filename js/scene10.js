@@ -1,8 +1,8 @@
 "use strict";
 /* ================= Scene10 — আসল আত্মীয় কে? =================
-   Composition + timeline only, same pattern as Scene05. Finale: repaired house, Kader apologises at the gate, Kashem honoured at the family table, golden wide. 95s. */
+   Composition + timeline only, same pattern as Scene05. Finale: repaired house, Kader apologises at the gate, Kashem honoured at the family table, golden wide. 46.49s, rebuilt on approved v4 voice at natural speed (no fast-forward). */
 var Scene10 = (function () {
-  var DURATION = 95;
+  var DURATION = 46.49;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf6d9a8, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -262,25 +262,25 @@ var Scene10 = (function () {
   mitu.group.position.set(-0.35, 0, -2.0); mitu.group.rotation.y = -0.4;
 
   var SUBS = [
-    { who: "কাদের", color: "#ffb27f", text: "রহিম, শুনলাম সজীব অনেক বড় হয়েছে। আমাদের কথা মনে রাখিস।", a: 14, b: 20, sp: "kader" },
-    { who: "রহিম", color: "#ffd27f", text: "ভাই, সেদিন দাওয়াতে আমার মেয়েটা না খেয়ে ফিরেছিল, মনে আছে?", a: 24, b: 30, sp: "rahim" },
-    { who: "কাদের", color: "#ffb27f", text: "ভুল হয়ে গেছে রে। আমাকে ক্ষমা করে দে।", a: 36, b: 41, sp: "kader" },
-    { who: "রহিম", color: "#ffd27f", text: "ক্ষমা করলাম ভাই। কিন্তু আসল আত্মীয় কে, সেটা আমি সেদিনই বুঝেছিলাম।", a: 46, b: 52, sp: "rahim" },
-    { who: "কাশেম", color: "#c9a86a", text: "রহিম, ডাকলি কেন? সব ঠিক আছে তো?", a: 58, b: 63, sp: "kashem" },
-    { who: "রহিম", color: "#ffd27f", text: "কাশেম, তুই আমার ভাই। আজ থেকে তুই এই বাড়িরই মানুষ।", a: 66, b: 72, sp: "rahim" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "মানুষের মূল্য তার সম্পদে নয়, তার মানবিকতায়।", a: 80, b: 87, sp: "narrator" }
+    { who: "কাদের", color: "#ffb27f", text: "রহিম, শুনলাম সজীব অনেক বড় হয়েছে। আমাদের কথা মনে রাখিস।", a: 3, b: 8.62, sp: "kader" },
+    { who: "রহিম", color: "#ffd27f", text: "ভাই, সেদিন দাওয়াতে আমার মেয়েটা না খেয়ে ফিরেছিল, মনে আছে?", a: 9.82, b: 14.78, sp: "rahim" },
+    { who: "কাদের", color: "#ffb27f", text: "ভুল হয়ে গেছে রে। আমাকে ক্ষমা করে দে।", a: 15.98, b: 19.63, sp: "kader" },
+    { who: "রহিম", color: "#ffd27f", text: "ক্ষমা করলাম ভাই। কিন্তু আসল আত্মীয় কে, সেটা আমি সেদিনই বুঝেছিলাম।", a: 20.83, b: 27.16, sp: "rahim" },
+    { who: "কাশেম", color: "#c9a86a", text: "রহিম, ডাকলি কেন? সব ঠিক আছে তো?", a: 28.36, b: 31.79, sp: "kashem" },
+    { who: "রহিম", color: "#ffd27f", text: "কাশেম, তুই আমার ভাই। আজ থেকে তুই এই বাড়িরই মানুষ।", a: 32.99, b: 38.16, sp: "rahim" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "মানুষের মূল্য তার সম্পদে নয়, তার মানবিকতায়।", a: 39.36, b: 43.79, sp: "narrator" }
   ];
   var CAM_KEYS = [
-    { t: 0,  p: [0.3, 2.7, 8.6],   l: [-0.4, 1.2, -2.0] },
-    { t: 12, p: [-2.9, 2.1, 5.2],  l: [0.2, 1.05, 0.6] },
-    { t: 18, p: [2.6, 2.0, 2.7],   l: [0.4, 1.05, 1.0] },
-    { t: 28, p: [-2.6, 1.95, 2.7], l: [0.3, 1.0, 0.9] },
-    { t: 39, p: [3.1, 2.0, 3.1],   l: [0.3, 1.0, 1.1] },
-    { t: 50, p: [-2.6, 2.0, 2.8],  l: [0.25, 1.0, 0.8] },
-    { t: 61, p: [3.0, 2.1, 4.6],   l: [0.6, 1.05, 0.8] },
-    { t: 70, p: [-3.0, 2.1, 3.4],  l: [-0.6, 1.0, -0.6] },
-    { t: 82, p: [0.2, 2.8, 8.8],   l: [-0.5, 1.25, -1.8] },
-    { t: 95, p: [0.2, 3.6, 11.5],  l: [-0.5, 1.4, -2.6] }
+    { t: 0,     p: [0.3, 2.7, 8.6],   l: [-0.4, 1.2, -2.0] },
+    { t: 3,     p: [-2.9, 2.1, 5.2],  l: [0.2, 1.05, 0.6] },
+    { t: 8.6,   p: [2.6, 2.0, 2.7],   l: [0.4, 1.05, 1.0] },
+    { t: 14.8,  p: [-2.6, 1.95, 2.7], l: [0.3, 1.0, 0.9] },
+    { t: 19.6,  p: [3.1, 2.0, 3.1],   l: [0.3, 1.0, 1.1] },
+    { t: 27.2,  p: [-2.6, 2.0, 2.8],  l: [0.25, 1.0, 0.8] },
+    { t: 31.8,  p: [3.0, 2.1, 4.6],   l: [0.6, 1.05, 0.8] },
+    { t: 38.2,  p: [-3.0, 2.1, 3.4],  l: [-0.6, 1.0, -0.6] },
+    { t: 43.8,  p: [0.2, 2.8, 8.8],   l: [-0.5, 1.25, -1.8] },
+    { t: 46.49, p: [0.2, 3.6, 11.5],  l: [-0.5, 1.4, -2.6] }
   ];
   var CAST = { rahim: rahim, amena: amena, sojib: sojib, mitu: mitu, kader: kader, kashem: kashem };
 
@@ -289,44 +289,44 @@ var Scene10 = (function () {
     /* Rahim: calm at the gate, forgives, then honours Kashem */
     poseCast(rahim, amb, 4.0, spk, "rahim", false);
     mover(rahim, t, [
-      [0, -0.7, -1.2, 0.5], [10, -0.7, -1.2, 0.5],
-      [14, 0.15, 1.15, 0.25], [54, 0.15, 1.15, 0.25],
-      [58, -0.5, 0.2, 0.9], [74, -0.5, 0.2, 0.9],
-      [78, -1.55, -1.55, 0.55], [95, -1.55, -1.55, 0.55]
+      [0, -0.4, -0.2, 0.5], [0.8, -0.4, -0.2, 0.5],
+      [2.8, 0.15, 1.15, 0.25], [27.4, 0.15, 1.15, 0.25],
+      [28.4, -0.5, 0.2, 0.9], [38.4, -0.5, 0.2, 0.9],
+      [41.5, -1.55, -1.55, 0.55], [46.49, -1.55, -1.55, 0.55]
     ], 0);
-    if (spk === "rahim" && t < 54) { rahim.head.rotation.x = 0.08; rahim.torso.rotation.x = 0.05; }
-    var forgive = seg(t, 45, 46.5) * (1 - seg(t, 53, 55));
+    if (spk === "rahim" && t < 27.4) { rahim.head.rotation.x = 0.08; rahim.torso.rotation.x = 0.05; }
+    var forgive = seg(t, 20.6, 21.3) * (1 - seg(t, 27.3, 28.0));
     if (forgive > 0.01) { /* hand on Kader's shoulder */
       rahim.armR.sh.rotation.x = -0.85 * forgive;
       rahim.armR.el.rotation.x = -0.30 * forgive;
     }
-    var honour = seg(t, 65, 66.5) * (1 - seg(t, 73, 75));
+    var honour = seg(t, 32.8, 33.5) * (1 - seg(t, 38.3, 39.0));
     if (honour > 0.01) { /* arm around Kashem, guiding him in */
       rahim.armL.sh.rotation.x = -0.55 * honour;
       rahim.armL.sh.rotation.z = -0.85 * honour;
       rahim.armL.el.rotation.x = -0.45 * honour;
     }
-    Pose.face(rahim, amb, 4.0, 0.3, 0, -0.1 + seg(t, 46, 80) * 0.95);
+    Pose.face(rahim, amb, 4.0, 0.3, 0, -0.1 + seg(t, 21, 40) * 0.95);
 
     /* Kader: arrives humbled, bows for forgiveness, stays quiet */
     poseCast(kader, amb, 1.0, spk, "kader", false);
     mover(kader, t, [
-      [0, 0.4, 8.6, 3.1], [13, 0.55, 2.15, 3.05], [95, 0.55, 2.15, 3.05]
+      [0, 0.45, 5.2, 3.1], [3.0, 0.55, 2.15, 3.05], [46.49, 0.55, 2.15, 3.05]
     ], 0);
-    var bow = seg(t, 34, 36) * (1 - seg(t, 44, 47));
+    var bow = seg(t, 15.6, 16.4) * (1 - seg(t, 20.4, 21.4));
     kader.torso.rotation.x = 0.06 + bow * 0.34;
     kader.head.rotation.x = 0.10 + bow * 0.30;
     if (bow > 0.01) Pose.handsFront(kader);
-    Pose.face(kader, amb, 1.0, -0.2, -0.3, -0.55 + seg(t, 46, 80) * 0.75);
+    Pose.face(kader, amb, 1.0, -0.2, -0.3, -0.55 + seg(t, 21, 40) * 0.75);
 
     /* Kashem: called in, honoured at the family table */
     poseCast(kashem, amb, 1.4, spk, "kashem", false);
     mover(kashem, t, [
-      [0, 5.6, 4.6, -2.2], [55, 5.6, 4.6, -2.2],
-      [60, 1.15, 0.9, -1.6], [72, 1.15, 0.9, -1.6],
-      [77, -2.55, -2.15, 1.15], [95, -2.55, -2.15, 1.15]
+      [0, 3.4, 3.0, -2.2], [25.6, 3.4, 3.0, -2.2],
+      [28.3, 1.15, 0.9, -1.6], [38.2, 1.15, 0.9, -1.6],
+      [41.8, -1.9, -1.6, 1.15], [46.49, -1.9, -1.6, 1.15]
     ], 0);
-    var seated = seg(t, 77, 79);
+    var seated = seg(t, 41.8, 42.8);
     if (seated > 0.01) {
       kashem.group.position.y = -0.30 * seated;
       Pose.seated(kashem);
@@ -334,19 +334,19 @@ var Scene10 = (function () {
       kashem.armR.sh.rotation.x = -0.62 * seated;
       kashem.armR.el.rotation.x = -0.55 * seated + Math.sin(amb * 2.2) * 0.12 * seated;
     }
-    Pose.face(kashem, amb, 1.4, -0.3, 0, 0.05 + seg(t, 66, 84) * 0.85);
+    Pose.face(kashem, amb, 1.4, -0.3, 0, 0.05 + seg(t, 33, 42) * 0.85);
 
     poseCast(amena, amb, 5.2, spk, "amena", false);
     amena.head.rotation.x = 0.06;
-    Pose.face(amena, amb, 5.2, 0.4, 0, 0.35 + seg(t, 60, 85) * 0.55);
+    Pose.face(amena, amb, 5.2, 0.4, 0, 0.35 + seg(t, 30, 43) * 0.55);
     poseCast(sojib, amb, 2.6, spk, "sojib", false);
-    Pose.face(sojib, amb, 2.6, 0.3, 0, 0.4 + seg(t, 60, 85) * 0.5);
+    Pose.face(sojib, amb, 2.6, 0.3, 0, 0.4 + seg(t, 30, 43) * 0.5);
     poseCast(mitu, amb, 6.1, spk, "mitu", false);
-    var mJoy = seg(t, 78, 82);
+    var mJoy = seg(t, 40, 43);
     mitu.group.position.y = Math.abs(Math.sin(amb * 5.6)) * 0.07 * mJoy;
     Pose.face(mitu, amb, 6.1, 0.3, 0.1, 0.45 + mJoy * 0.55);
 
-    golden.intensity = 0.5 + seg(t, 74, 92) * 1.6;
+    golden.intensity = 0.5 + seg(t, 38, 45) * 1.6;
     visemes(CAST, t);
     updateCamera(CAM_KEYS, t);
     animated.forEach(function (fn) { fn(amb); });

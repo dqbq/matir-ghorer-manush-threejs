@@ -1,8 +1,8 @@
 "use strict";
 /* ================= Scene09 — সময় বদলায় =================
-   Composition + timeline only, same pattern as Scene05. Montage: study, tutoring, result, job, first salary, gifts, repaired roof, Mitu egg callback. 100s. */
+   Composition + timeline only, same pattern as Scene05. Montage: study, tutoring, result, job, first salary, gifts, repaired roof, Mitu egg callback. 49.23s, rebuilt on approved v4 voice at natural speed (no fast-forward). */
 var Scene09 = (function () {
-  var DURATION = 100;
+  var DURATION = 49.23;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf3cf9f, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -272,45 +272,45 @@ var Scene09 = (function () {
   kid1.group.scale.setScalar(0.85); kid2.group.scale.setScalar(0.78);
 
   var SUBS = [
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "দিন গেল, মাস গেল, বছর গেল। সজীব থামেনি।", a: 10, b: 16, sp: "narrator" },
-    { who: "সজীব", color: "#a8e6a1", text: "মা, আমি টিউশনি পেয়েছি। এখন থেকে সংসারেও সাহায্য হবে।", a: 26, b: 31, sp: "sojib" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "পরীক্ষায় ভালো ফল, তারপর চাকরি। প্রথম বেতন হাতে পেয়ে সজীব ছুটল বাড়ি।", a: 42, b: 48, sp: "narrator" },
-    { who: "সজীব", color: "#a8e6a1", text: "বাবা, মা... আমার প্রথম বেতন। এটা তোমাদের জন্য।", a: 56, b: 62, sp: "sojib" },
-    { who: "আমেনা", color: "#7fe3d0", text: "আমার ছেলে... আল্লাহ তোকে অনেক বড় করুক।", a: 66, b: 70, sp: "amena" },
-    { who: "রহিম", color: "#ffd27f", text: "আজ আমার বুকটা গর্বে ভরে গেছে রে।", a: 74, b: 79, sp: "rahim" },
-    { who: "মিতু", color: "#ffb3c1", text: "ভাইয়া, আমার জন্য ডিম এনেছ তো?", a: 84, b: 88, sp: "mitu" },
-    { who: "সজীব", color: "#a8e6a1", text: "এনেছি মা, অনেক ডিম এনেছি।", a: 90, b: 94, sp: "sojib" }
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "দিন গেল, মাস গেল, বছর গেল। সজীব থামেনি।", a: 3, b: 8.09, sp: "narrator" },
+    { who: "সজীব", color: "#a8e6a1", text: "মা, আমি টিউশনি পেয়েছি। এখন থেকে সংসারেও সাহায্য হবে।", a: 9.29, b: 13.8, sp: "sojib" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "পরীক্ষায় ভালো ফল, তারপর চাকরি। প্রথম বেতন হাতে পেয়ে সজীব ছুটল বাড়ি।", a: 15, b: 21.88, sp: "narrator" },
+    { who: "সজীব", color: "#a8e6a1", text: "বাবা, মা... আমার প্রথম বেতন। এটা তোমাদের জন্য।", a: 23.08, b: 27.89, sp: "sojib" },
+    { who: "আমেনা", color: "#7fe3d0", text: "আমার ছেলে... আল্লাহ তোকে অনেক বড় করুক।", a: 29.09, b: 32.57, sp: "amena" },
+    { who: "রহিম", color: "#ffd27f", text: "আজ আমার বুকটা গর্বে ভরে গেছে রে।", a: 33.77, b: 37.32, sp: "rahim" },
+    { who: "মিতু", color: "#ffb3c1", text: "ভাইয়া, আমার জন্য ডিম এনেছ তো?", a: 38.52, b: 42.27, sp: "mitu" },
+    { who: "সজীব", color: "#a8e6a1", text: "এনেছি মা, অনেক ডিম এনেছি।", a: 43.47, b: 46.53, sp: "sojib" }
   ];
   var CAM_KEYS = [
-    { t: 0,   p: [-4.2, 2.4, 4.6],  l: [-1.6, 0.9, -1.1] },
-    { t: 14,  p: [-3.6, 2.0, 3.6],  l: [-1.7, 0.85, -1.0] },
-    { t: 24,  p: [3.6, 2.2, 4.4],   l: [1.2, 0.85, -0.9] },
-    { t: 34,  p: [0.4, 2.1, 5.2],   l: [0, 1.0, -0.6] },
-    { t: 44,  p: [-3.4, 2.2, 5.6],  l: [-0.4, 1.0, 0.4] },
-    { t: 54,  p: [0.2, 2.3, 7.0],   l: [0, 1.05, -0.8] },
-    { t: 64,  p: [-2.8, 2.0, 4.8],  l: [-0.4, 0.95, -0.5] },
-    { t: 77,  p: [2.8, 2.0, 4.8],   l: [0.5, 0.95, -0.5] },
-    { t: 87,  p: [-2.4, 1.9, 4.6],  l: [-0.5, 0.9, -0.3] },
-    { t: 100, p: [0.2, 3.2, 9.4],   l: [-0.4, 1.3, -2.2] }
+    { t: 0,     p: [-4.2, 2.4, 4.6],  l: [-1.6, 0.9, -1.1] },
+    { t: 8,     p: [-3.6, 2.0, 3.6],  l: [-1.7, 0.85, -1.0] },
+    { t: 13.8,  p: [3.6, 2.2, 4.4],   l: [1.2, 0.85, -0.9] },
+    { t: 18.5,  p: [0.4, 2.1, 5.2],   l: [0, 1.0, -0.6] },
+    { t: 22.5,  p: [-3.4, 2.2, 5.6],  l: [-0.4, 1.0, 0.4] },
+    { t: 27.9,  p: [0.2, 2.3, 7.0],   l: [0, 1.05, -0.8] },
+    { t: 32.6,  p: [-2.8, 2.0, 4.8],  l: [-0.4, 0.95, -0.5] },
+    { t: 37.3,  p: [2.8, 2.0, 4.8],   l: [0.5, 0.95, -0.5] },
+    { t: 42.3,  p: [-2.4, 1.9, 4.6],  l: [-0.5, 0.9, -0.3] },
+    { t: 49.23, p: [0.2, 3.2, 9.4],   l: [-0.4, 1.3, -2.2] }
   ];
   var CAST = { sojib: sojib, rahim: rahim, amena: amena, mitu: mitu };
 
   function update(t, amb) {
     var spk = speakerAt(t);
     /* season light: lamp dawn -> day -> golden evening */
-    var dayAmt = seg(t, 16, 30), goldAmt = seg(t, 72, 92);
+    var dayAmt = seg(t, 8, 14), goldAmt = seg(t, 36, 46);
     flickerLamp(lamp, amb, 3.4 * (1 - dayAmt * 0.85));
     scene.fog.color.setHex(0xf3cf9f).lerp(new THREE.Color(0xf7b978), goldAmt);
 
     /* Sojib journey: study -> tutor -> result -> job walk -> home */
     poseCast(sojib, amb, 2.6, spk, "sojib", false);
-    var study = 1 - seg(t, 17, 19);
+    var study = 1 - seg(t, 7.2, 8.0);
     var sAmt = mover(sojib, t, [
-      [0, -2.55, -0.55, 2.25], [18, -2.55, -0.55, 2.25],
-      [21, 0.4, -0.5, -1.9], [34, 0.4, -0.5, -1.9],
-      [37, -0.3, 0.4, 0.3], [42, -0.3, 0.4, 0.3],
-      [50, 0.2, 5.6, 0.05], [53, 0.2, 5.6, 3.1],
-      [56, -0.35, 0.35, 3.0], [100, -0.35, 0.35, 3.0]
+      [0, -2.55, -0.55, 2.25], [7.2, -2.55, -0.55, 2.25],
+      [9.2, 0.4, -0.5, -1.9], [13.9, 0.4, -0.5, -1.9],
+      [15.0, -0.3, 0.4, 0.3], [18.3, -0.3, 0.4, 0.3],
+      [20.3, 0.2, 2.2, 0.05], [20.6, 0.2, 2.2, 3.1],
+      [22.8, -0.35, 0.35, 3.0], [49.23, -0.35, 0.35, 3.0]
     ], 0);
     if (study <= 0.01) { sojib.legL.visible = true; sojib.legR.visible = true; }
     if (study > 0.01) {
@@ -322,29 +322,29 @@ var Scene09 = (function () {
       sojib.armR.el.rotation.x = -0.55 * study + Math.sin(amb * 3.4) * 0.10 * study;
       sojib.armL.sh.rotation.x = -0.55 * study;
     }
-    var teach = seg(t, 20, 22) * (1 - seg(t, 33, 35));
+    var teach = seg(t, 9.2, 9.8) * (1 - seg(t, 13.9, 14.6));
     if (teach > 0.01) {
       sojib.armR.sh.rotation.x = -0.85 * teach;
       sojib.armR.el.rotation.x = -0.3 * teach + Math.sin(amb * 2.6) * 0.14 * teach;
       sojib.head.rotation.x = 0.22 * teach;
     }
-    var joy = seg(t, 38, 40) * (1 - seg(t, 45, 47));
+    var joy = seg(t, 15.2, 16.0) * (1 - seg(t, 18.0, 18.6));
     if (joy > 0.01) { /* result paper held high, small jump */
       sojib.group.position.y += Math.abs(Math.sin(amb * 5.2)) * 0.13 * joy;
       Pose.raiseArm(sojib, "R", joy, amb, true);
       sojib.head.rotation.x = -0.18 * joy;
     }
-    paper.position.set(sojib.group.position.x + 0.42, t > 37 && t < 48 ? 1.72 + Math.abs(Math.sin(amb * 5.2)) * 0.13 : -5, sojib.group.position.z + 0.1);
+    paper.position.set(sojib.group.position.x + 0.42, t > 14.8 && t < 18.8 ? 1.72 + Math.abs(Math.sin(amb * 5.2)) * 0.13 : -5, sojib.group.position.z + 0.1);
     paper.rotation.set(-0.3, 0.4, 0.15);
-    bag.position.set(sojib.group.position.x + 0.48, t > 44 && t < 55 ? 0.52 : -5, sojib.group.position.z);
-    var offer = seg(t, 55, 56.5) * (1 - seg(t, 72, 74));
+    bag.position.set(sojib.group.position.x + 0.48, t > 18.2 && t < 22.9 ? 0.52 : -5, sojib.group.position.z);
+    var offer = seg(t, 22.9, 23.6) * (1 - seg(t, 32.8, 33.6));
     if (offer > 0.01) { Pose.handsFront(sojib); sojib.torso.rotation.x = 0.14 * offer; }
     envelope.position.set(sojib.group.position.x + 0.1, offer > 0.01 ? 0.98 : -5, sojib.group.position.z - 0.42);
     envelope.rotation.x = -0.5;
-    Pose.face(sojib, amb, 2.6, 0.2, 0, 0.15 + seg(t, 38, 60) * 0.75);
+    Pose.face(sojib, amb, 2.6, 0.2, 0, 0.15 + seg(t, 15, 28) * 0.75);
 
     /* tutoring kids, only in that phase */
-    var kidsOn = t > 19 && t < 36;
+    var kidsOn = t > 8.6 && t < 15.0;
     kid1.group.visible = kid2.group.visible = kidsOn;
     if (kidsOn) {
       poseCast(kid1, amb, 8.1, spk, "kid1", true);
@@ -358,33 +358,33 @@ var Scene09 = (function () {
     /* parents + Mitu: watch, receive, celebrate */
     poseCast(rahim, amb, 4.0, spk, "rahim", false);
     rahim.group.position.set(1.95, 0, -2.05); rahim.group.rotation.y = -0.55;
-    var clap = seg(t, 39, 41) * (1 - seg(t, 45, 47));
+    var clap = seg(t, 15.5, 16.2) * (1 - seg(t, 18.0, 18.6));
     if (clap > 0.01) {
       rahim.armL.sh.rotation.x = -0.9 * clap; rahim.armR.sh.rotation.x = -0.9 * clap;
       rahim.armL.el.rotation.x = -0.5 + Math.sin(amb * 11) * 0.25 * clap;
       rahim.armR.el.rotation.x = -0.5 - Math.sin(amb * 11) * 0.25 * clap;
     }
     if (spk === "rahim") { rahim.armR.sh.rotation.x = -0.55; rahim.armR.el.rotation.x = -1.15; }
-    rahim.head.rotation.x = -0.05 - seg(t, 74, 78) * 0.05;
-    Pose.face(rahim, amb, 4.0, -0.3, 0.1, 0.1 + seg(t, 40, 80) * 0.85);
+    rahim.head.rotation.x = -0.05 - seg(t, 33.8, 36) * 0.05;
+    Pose.face(rahim, amb, 4.0, -0.3, 0.1, 0.1 + seg(t, 16, 37) * 0.85);
 
     poseCast(amena, amb, 5.2, spk, "amena", false);
     amena.group.position.set(-2.75, 0, -0.35); amena.group.rotation.y = 1.15;
-    if (t > 24 && t < 34) { amena.head.rotation.x = 0.12; } /* listening to tutoring news */
-    var bless = seg(t, 65, 66.5) * (1 - seg(t, 72, 74));
+    if (t > 9.3 && t < 13.9) { amena.head.rotation.x = 0.12; } /* listening to tutoring news */
+    var bless = seg(t, 29.0, 29.7) * (1 - seg(t, 32.7, 33.5));
     if (bless > 0.01) {
       amena.armR.sh.rotation.x = -1.05 * bless;
       amena.armR.el.rotation.x = -0.25 * bless;
       amena.head.rotation.x = 0.16 * bless;
     }
-    Pose.face(amena, amb, 5.2, 0.3, 0, 0.1 + seg(t, 40, 78) * 0.9);
+    Pose.face(amena, amb, 5.2, 0.3, 0, 0.1 + seg(t, 16, 36) * 0.9);
 
     poseCast(mitu, amb, 6.1, spk, "mitu", false);
     var mAmt = mover(mitu, t, [
-      [0, 2.5, -2.2, -0.8], [82, 2.5, -2.2, -0.8],
-      [85, 0.15, 0.75, -2.2], [100, 0.15, 0.75, -2.2]
+      [0, 1.35, -1.35, -0.8], [37.5, 1.35, -1.35, -0.8],
+      [38.8, 0.15, 0.75, -2.2], [49.23, 0.15, 0.75, -2.2]
     ], 0);
-    var eggJoy = seg(t, 90, 91.5);
+    var eggJoy = seg(t, 43.6, 44.3);
     if (eggJoy > 0.01) {
       mitu.group.position.y += Math.abs(Math.sin(amb * 6.4)) * 0.10 * eggJoy;
       Pose.raiseArm(mitu, "L", eggJoy * 0.8, amb, true);
@@ -393,11 +393,11 @@ var Scene09 = (function () {
     Pose.face(mitu, amb, 6.1, -0.3, 0.1, 0.25 + eggJoy * 0.75);
 
     /* gifts appear with the salary; roof repaired; eggs at the end */
-    var giftOn = t > 62;
+    var giftOn = t > 27.9;
     sariGift.position.set(giftOn ? -2.35 : 0, giftOn ? 0.86 : -5, -0.15);
     shirtGift.position.set(giftOn ? 1.55 : 0, giftOn ? 0.88 : -5, -1.65);
-    newRoof.visible = t > 76;
-    basket.position.set(t > 88 ? 0.15 : 0, t > 88 ? 0.02 : -5, 0.95);
+    newRoof.visible = t > 35.5;
+    basket.position.set(t > 43.4 ? 0.15 : 0, t > 43.4 ? 0.02 : -5, 0.95);
     visemes(CAST, t);
     updateCamera(CAM_KEYS, t);
     animated.forEach(function (fn) { fn(amb); });

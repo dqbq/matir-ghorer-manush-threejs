@@ -1,8 +1,8 @@
 "use strict";
 /* ================= Scene06 — পাশে মানুষ =================
-   Composition + timeline only, same pattern as Scene05. Rahim feverish on a mat, neighbour Kashem brings medicine and refuses the money account. 90s. */
+   Composition + timeline only, same pattern as Scene05. Rahim feverish on a mat, neighbour Kashem brings medicine and refuses the money account. 42.74s, approved v4 voice. */
 var Scene06 = (function () {
-  var DURATION = 90;
+  var DURATION = 42.74;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xe8d9b8, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -269,25 +269,25 @@ var Scene06 = (function () {
   mitu.group.position.set(2.9, -0.24, -1.9); mitu.group.rotation.y = -0.7;
 
   var SUBS = [
-    { who: "আমেনা", color: "#7fe3d0", text: "ওগো, শুনছ? গা তো পুড়ে যাচ্ছে জ্বরে!", a: 12, b: 16, sp: "amena" },
-    { who: "সজীব", color: "#a8e6a1", text: "বাবা! বাবা, চোখ খোলো!", a: 18, b: 22, sp: "sojib" },
-    { who: "কাশেম", color: "#c9a86a", text: "ভাবি, চিন্তা কইরেন না। আমি ওষুধ নিয়ে আসছি।", a: 30, b: 35, sp: "kashem" },
-    { who: "আমেনা", color: "#7fe3d0", text: "কাশেম ভাই, টাকাটা আমি পরে দিয়ে দেব।", a: 42, b: 46, sp: "amena" },
-    { who: "কাশেম", color: "#c9a86a", text: "টাকার হিসাব পরে হবে ভাবি। মানুষ আগে, টাকা পরে।", a: 48, b: 54, sp: "kashem" },
-    { who: "রহিম", color: "#ffd27f", text: "কাশেম... তুই না থাকলে আজ...", a: 62, b: 67, sp: "rahim" },
-    { who: "কাশেম", color: "#c9a86a", text: "চুপ কর। বিশ্রাম নে। আমি আছি তো।", a: 69, b: 74, sp: "kashem" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "রক্তের সম্পর্ক না থাকলেও, কাশেম ছিল আসল আত্মীয়।", a: 80, b: 86, sp: "narrator" }
+    { who: "আমেনা", color: "#7fe3d0", text: "ওগো, শুনছ? গা তো পুড়ে যাচ্ছে জ্বরে!", a: 3, b: 6.46, sp: "amena" },
+    { who: "সজীব", color: "#a8e6a1", text: "বাবা! বাবা, চোখ খোলো!", a: 7.66, b: 10.37, sp: "sojib" },
+    { who: "কাশেম", color: "#c9a86a", text: "ভাবি, চিন্তা কইরেন না। আমি ওষুধ নিয়ে আসছি।", a: 11.57, b: 14.94, sp: "kashem" },
+    { who: "আমেনা", color: "#7fe3d0", text: "কাশেম ভাই, টাকাটা আমি পরে দিয়ে দেব।", a: 16.14, b: 19.27, sp: "amena" },
+    { who: "কাশেম", color: "#c9a86a", text: "টাকার হিসাব পরে হবে ভাবি। মানুষ আগে, টাকা পরে।", a: 20.47, b: 25.37, sp: "kashem" },
+    { who: "রহিম", color: "#ffd27f", text: "কাশেম... তুই না থাকলে আজ...", a: 26.58, b: 29.58, sp: "rahim" },
+    { who: "কাশেম", color: "#c9a86a", text: "চুপ কর। বিশ্রাম নে। আমি আছি তো।", a: 30.68, b: 33.87, sp: "kashem" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "রক্তের সম্পর্ক না থাকলেও, কাশেম ছিল আসল আত্মীয়।", a: 35.07, b: 40.04, sp: "narrator" }
   ];
   var CAM_KEYS = [
     { t: 0,  p: [0.4, 2.8, 7.4],   l: [-0.7, 0.9, -0.4] },
-    { t: 13, p: [-2.2, 1.9, 6.0],  l: [-0.8, 0.65, 0.3] },
-    { t: 20, p: [1.9, 1.85, 5.5],  l: [0.1, 0.7, -0.1] },
-    { t: 32, p: [3.2, 2.0, 5.6],   l: [0.9, 0.9, 0.1] },
-    { t: 45, p: [2.3, 1.9, 6.2],  l: [0.3, 0.75, 0.3] },
-    { t: 52, p: [1.7, 1.85, 6.3],  l: [-0.1, 0.7, 0.2] },
-    { t: 64, p: [-1.6, 1.7, 5.2],  l: [-0.85, 0.6, 0.15] },
-    { t: 72, p: [0.6, 1.85, 5.7],  l: [-0.4, 0.7, 0.1] },
-    { t: 90, p: [0.2, 3.0, 7.8],   l: [-0.7, 1.0, -0.6] }
+    { t: 4.5, p: [-2.2, 1.9, 6.0],  l: [-0.8, 0.65, 0.3] },
+    { t: 8.5, p: [1.9, 1.85, 5.5],  l: [0.1, 0.7, -0.1] },
+    { t: 12.5, p: [3.2, 2.0, 5.6],   l: [0.9, 0.9, 0.1] },
+    { t: 17.5, p: [2.3, 1.9, 6.2],  l: [0.3, 0.75, 0.3] },
+    { t: 22.5, p: [1.7, 1.85, 6.3],  l: [-0.1, 0.7, 0.2] },
+    { t: 27.5, p: [-1.6, 1.7, 5.2],  l: [-0.85, 0.6, 0.15] },
+    { t: 32, p: [0.6, 1.85, 5.7],  l: [-0.4, 0.7, 0.1] },
+    { t: 42.74, p: [0.2, 3.0, 7.8],   l: [-0.7, 1.0, -0.6] }
   ];
   var CAST = { rahim: rahim, amena: amena, sojib: sojib, kashem: kashem, mitu: mitu };
 
@@ -297,10 +297,10 @@ var Scene06 = (function () {
     Pose.idle(rahim, amb * 0.35, 4.0);
     Pose.breathe(rahim, amb, 4.0, 0.92, 2.1);
     Pose.talk(rahim, spk === "rahim", amb, 4.0);
-    var lift = seg(t, 61, 62.5) * (1 - seg(t, 68, 70));
+    var lift = seg(t, 25.6, 26.6) * (1 - seg(t, 30, 31.2));
     rahim.group.rotation.z = Math.PI / 2 - 0.06 - lift * 0.16;
     rahim.armR.sh.rotation.x = -0.25 - lift * 0.5;
-    Pose.face(rahim, amb, 4.0, 0.3, 0.2, -0.75 + seg(t, 62, 80) * 0.9);
+    Pose.face(rahim, amb, 4.0, 0.3, 0.2, -0.75 + seg(t, 26.6, 36) * 0.9);
 
     poseCast(amena, amb, 5.2, spk, "amena", true);
     amena.torso.rotation.x = 0.16;
@@ -309,53 +309,53 @@ var Scene06 = (function () {
     amena.armR.sh.rotation.x = -0.85 - press * 0.18;
     amena.armR.el.rotation.x = -0.35;
     amena.head.rotation.x = 0.28;
-    if (spk === "amena" && t > 40) { /* turns to Kashem, hands folded */
-      Pose.handsFront(amena); amena.group.rotation.y = -0.5 + seg(t, 40, 42) * 0.9;
+    if (spk === "amena" && t > 15) { /* turns to Kashem, hands folded */
+      Pose.handsFront(amena); amena.group.rotation.y = -0.5 + seg(t, 15, 16.2) * 0.9;
     } else amena.group.rotation.y = -0.5;
-    Pose.face(amena, amb, 5.2, -0.2, -0.3, -0.8 + seg(t, 55, 82) * 1.0);
+    Pose.face(amena, amb, 5.2, -0.2, -0.3, -0.8 + seg(t, 24, 36) * 1.0);
 
     poseCast(sojib, amb, 2.6, spk, "sojib", true);
     sojib.torso.rotation.x = 0.20;
     sojib.head.rotation.x = 0.30;
-    var shake = seg(t, 17, 18) * (1 - seg(t, 23, 25));
+    var shake = seg(t, 7.4, 8) * (1 - seg(t, 10.6, 11.8));
     sojib.armL.sh.rotation.x = -0.8 * shake;
     sojib.armL.el.rotation.x = -0.3 + Math.sin(amb * 9) * 0.18 * shake;
-    Pose.face(sojib, amb, 2.6, -0.3, -0.3, -0.85 + seg(t, 60, 84) * 1.1);
+    Pose.face(sojib, amb, 2.6, -0.3, -0.3, -0.85 + seg(t, 25, 37) * 1.1);
 
     poseCast(mitu, amb, 6.1, spk, "mitu", true);
     mitu.head.rotation.x = 0.24;
-    Pose.face(mitu, amb, 6.1, -0.4, -0.2, -0.7 + seg(t, 65, 85) * 0.9);
+    Pose.face(mitu, amb, 6.1, -0.4, -0.2, -0.7 + seg(t, 28, 38) * 0.9);
 
     /* Kashem: enters, promises medicine, hurries out, returns with it */
     poseCast(kashem, amb, 1.4, spk, "kashem", false);
     var kAmt = mover(kashem, t, [
-      [0, 5.2, 1.4, -1.9], [23, 5.2, 1.4, -1.9], [29, 2.15, 0.9, -1.35],
-      [36, 2.15, 0.9, -1.35], [40.5, 5.2, 1.4, 1.75], [41.5, 5.2, 1.4, -1.9],
-      [46, 1.15, 1.0, -1.5], [90, 1.15, 1.0, -1.5]
+      [0, 4.4, 1.4, -1.9], [6.8, 4.4, 1.4, -1.9], [10.5, 2.15, 0.9, -1.35],
+      [15.3, 2.15, 0.9, -1.35], [17.9, 3.9, 1.4, 1.75], [18.3, 3.9, 1.4, -1.9],
+      [20.3, 1.15, 1.0, -1.5], [42.74, 1.15, 1.0, -1.5]
     ], 0);
-    var kneel = seg(t, 54, 56);
+    var kneel = seg(t, 25.6, 26.6);
     if (kneel > 0.01) {
       kashem.group.position.y = -0.30 * kneel;
       Pose.seated(kashem);
       Pose.breathe(kashem, amb, 1.4, lerp(0.92, 0.54, kneel), 1.3);
     }
-    if (spk === "kashem" && t > 47 && t < 56) Pose.gesture(kashem, amb);
-    var give = seg(t, 55, 57) * (1 - seg(t, 63, 65));
+    if (spk === "kashem" && t > 20 && t < 26) Pose.gesture(kashem, amb);
+    var give = seg(t, 25.8, 26.8) * (1 - seg(t, 29.8, 30.8));
     if (give > 0.01) { /* offers water toward Rahim */
       kashem.armL.sh.rotation.x = -0.95 * give;
       kashem.armL.el.rotation.x = -0.25 * give;
     }
-    var pat = seg(t, 68.5, 69.5) * (1 - seg(t, 75, 77));
+    var pat = seg(t, 30.4, 31.2) * (1 - seg(t, 34.2, 35.2));
     if (pat > 0.01) { /* hand on Rahim's shoulder: rest now */
       kashem.armL.sh.rotation.x = -0.85 * pat;
       kashem.armL.sh.rotation.z = -0.4 * pat;
       kashem.armL.el.rotation.x = -0.3 * pat;
     }
     kashem.head.rotation.x = 0.12 + kneel * 0.14;
-    Pose.face(kashem, amb, 1.4, -0.3, -0.1, -0.25 + seg(t, 60, 84) * 0.8);
-    medPacket.visible = t >= 41.5;
+    Pose.face(kashem, amb, 1.4, -0.3, -0.1, -0.25 + seg(t, 25, 37) * 0.8);
+    medPacket.visible = t >= 18.3;
     if (medPacket.visible) {
-      var placed = seg(t, 52, 54);
+      var placed = seg(t, 24.6, 25.6);
       medPacket.position.set(
         lerp(kashem.group.position.x - 0.35, 0.55, placed),
         lerp(0.85, 0.16, placed),
@@ -363,7 +363,7 @@ var Scene06 = (function () {
       medPacket.rotation.y = lerp(-0.5, 0.3, placed);
     }
     cloth.position.y = 0.54 + press * 0.012;
-    warm.intensity = 0.6 + seg(t, 58, 86) * 1.5;
+    warm.intensity = 0.6 + seg(t, 24, 38) * 1.5;
     visemes(CAST, t);
     updateCamera(CAM_KEYS, t);
     animated.forEach(function (fn) { fn(amb); });

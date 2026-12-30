@@ -2,7 +2,7 @@
 /* ================= Scene07 — কাদেরের কাছে সাহায্য =================
    Composition + timeline only, same pattern as Scene05. Amena asks Kader for a loan at his gate; refused, she leaves with dignity as the gate closes. 90s. */
 var Scene07 = (function () {
-  var DURATION = 90;
+  var DURATION = 34.33;
   var scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xf3cf9f, 16, 62);
   var camera = new THREE.PerspectiveCamera(46, 9 / 16, 0.1, 220);
@@ -249,25 +249,25 @@ var Scene07 = (function () {
   wife.group.position.set(2.95, 0, -5.15); wife.group.rotation.y = 0.35;
 
   var SUBS = [
-    { who: "আমেনা", color: "#7fe3d0", text: "ভাইজান, একটু সাহায্য চাইতে এসেছি। ওর জ্বর, ছেলের ফরমের টাকাও বাকি।", a: 12, b: 18, sp: "amena" },
-    { who: "কাদের", color: "#ffb27f", text: "আমার কাছে টাকা চাইতে এসেছ? আমারও খরচ কম না।", a: 22, b: 27, sp: "kader" },
-    { who: "রফিক", color: "#9fd8ff", text: "চাচি, সবসময় আপনাদেরই সমস্যা। নিজেদের ব্যবস্থা নিজেরা করুন।", a: 32, b: 37, sp: "rafik" },
-    { who: "আমেনা", color: "#7fe3d0", text: "ফিরিয়ে দেব ভাইজান, কথা দিচ্ছি...", a: 44, b: 48, sp: "amena" },
-    { who: "কাদের", color: "#ffb27f", text: "হবে না। যাও এখন।", a: 52, b: 57, sp: "kader" },
-    { who: "আমেনা", color: "#7fe3d0", text: "ঠিক আছে ভাইজান। আল্লাহ ভরসা।", a: 64, b: 69, sp: "amena" },
-    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন আমেনা বুঝেছিল, বড় বাড়ি থাকলেই মন বড় হয় না।", a: 76, b: 83, sp: "narrator" }
+    { who: "আমেনা", color: "#7fe3d0", text: "ভাইজান, একটু সাহায্য চাইতে এসেছি। ওর জ্বর, ছেলের ফরমের টাকাও বাকি।", a: 3, b: 8.47, sp: "amena" },
+    { who: "কাদের", color: "#ffb27f", text: "আমার কাছে টাকা চাইতে এসেছ? আমারও খরচ কম না।", a: 9.67, b: 11.97, sp: "kader" },
+    { who: "রফিক", color: "#9fd8ff", text: "চাচি, সবসময় আপনাদেরই সমস্যা। নিজেদের ব্যবস্থা নিজেরা করুন।", a: 13.17, b: 15.69, sp: "rafik" },
+    { who: "আমেনা", color: "#7fe3d0", text: "ফিরিয়ে দেব ভাইজান, কথা দিচ্ছি...", a: 16.89, b: 19.53, sp: "amena" },
+    { who: "কাদের", color: "#ffb27f", text: "হবে না। যাও এখন।", a: 20.73, b: 21.53, sp: "kader" },
+    { who: "আমেনা", color: "#7fe3d0", text: "ঠিক আছে ভাইজান। আল্লাহ ভরসা।", a: 22.73, b: 25.16, sp: "amena" },
+    { who: "ধারাভাষ্য", color: "#d8e6ff", text: "সেদিন আমেনা বুঝেছিল, বড় বাড়ি থাকলেই মন বড় হয় না।", a: 26.36, b: 31.63, sp: "narrator" }
   ];
   var CAM_KEYS = [
     { t: 0,  p: [-3.4, 2.6, 9.2],  l: [0.3, 1.2, -1.5] },
-    { t: 11, p: [-2.6, 2.1, 5.6],  l: [0.1, 1.05, 0.2] },
-    { t: 16, p: [-2.4, 1.95, 1.9], l: [0.1, 1.0, -0.3] },
-    { t: 25, p: [2.5, 2.0, 1.8],   l: [0.4, 1.05, -0.8] },
-    { t: 35, p: [3.1, 1.95, 1.6],  l: [1.2, 1.05, -1.2] },
-    { t: 46, p: [-2.4, 1.9, 1.9],  l: [0.1, 1.0, -0.3] },
-    { t: 55, p: [2.4, 2.05, 1.9],  l: [0.5, 1.05, -0.7] },
-    { t: 67, p: [-2.7, 2.0, 5.2],  l: [-0.1, 1.0, 0.8] },
-    { t: 80, p: [-3.8, 2.9, 9.6],  l: [0.3, 1.25, -1.2] },
-    { t: 90, p: [-4.2, 3.4, 11.0], l: [0.4, 1.35, -1.8] }
+    { t: 2.8, p: [-2.6, 2.1, 5.6],  l: [0.1, 1.05, 0.2] },
+    { t: 5, p: [-2.4, 1.95, 1.9], l: [0.1, 1.0, -0.3] },
+    { t: 11, p: [2.5, 2.0, 1.8],   l: [0.4, 1.05, -0.8] },
+    { t: 14.5, p: [3.1, 1.95, 1.6],  l: [1.2, 1.05, -1.2] },
+    { t: 18, p: [-2.4, 1.9, 1.9],  l: [0.1, 1.0, -0.3] },
+    { t: 21, p: [2.4, 2.05, 1.9],  l: [0.5, 1.05, -0.7] },
+    { t: 24, p: [-2.7, 2.0, 5.2],  l: [-0.1, 1.0, 0.8] },
+    { t: 29, p: [-3.8, 2.9, 9.6],  l: [0.3, 1.25, -1.2] },
+    { t: 34.33, p: [-4.2, 3.4, 11.0], l: [0.4, 1.35, -1.8] }
   ];
   var CAST = { amena: amena, kader: kader, rafik: rafik, wife: wife };
 
@@ -276,21 +276,21 @@ var Scene07 = (function () {
     /* Amena: walks in, pleads with folded hands, leaves with dignity */
     poseCast(amena, amb, 5.2, spk, "amena", false);
     var aAmt = mover(amena, t, [
-      [0, -0.25, 7.6, 3.05], [11, -0.25, 0.55, 3.05], [62, -0.25, 0.55, 3.05],
-      [64, -0.25, 0.55, 3.05], [78, -0.25, 6.6, 0.05], [90, -0.25, 6.9, 0.05]
+      [0, -0.25, 2.35, 3.05], [2.8, -0.25, 0.55, 3.05], [22.7, -0.25, 0.55, 3.05],
+      [31.5, -0.25, 6.0, 0.05], [34.33, -0.25, 6.4, 0.05]
     ], 0);
-    var plead = seg(t, 11, 12.5) * (1 - seg(t, 60, 62.5));
+    var plead = seg(t, 2.6, 3.2) * (1 - seg(t, 20.5, 21.3));
     if (plead > 0.01 && aAmt < 0.05) {
       Pose.handsFront(amena);
       amena.torso.rotation.x = 0.13 * plead;
       amena.head.rotation.x = 0.20 * plead;
     }
-    if (t >= 64 && t < 70) { amena.head.rotation.x = -0.04; amena.torso.rotation.x = 0.02; }
-    Pose.face(amena, amb, 5.2, 0.2, -0.2, -0.65 + seg(t, 64, 78) * 0.45);
+    if (t >= 22.7 && t < 25.2) { amena.head.rotation.x = -0.04; amena.torso.rotation.x = 0.02; }
+    Pose.face(amena, amb, 5.2, 0.2, -0.2, -0.65 + seg(t, 22.7, 29) * 0.45);
 
     poseCast(kader, amb, 1.0, spk, "kader", false);
-    kader.group.rotation.y = 0.25 - seg(t, 57, 60) * 0.85; /* turns away */
-    var dismiss = seg(t, 51, 52.5) * (1 - seg(t, 57, 59));
+    kader.group.rotation.y = 0.25 - seg(t, 21.6, 23) * 0.85; /* turns away */
+    var dismiss = seg(t, 20.4, 21) * (1 - seg(t, 21.6, 22.4));
     if (spk === "kader") Pose.gesture(kader, amb);
     if (dismiss > 0.01) { /* shooing wave: go now */
       kader.armR.sh.rotation.x = -1.15 * dismiss;
@@ -315,7 +315,7 @@ var Scene07 = (function () {
     Pose.face(wife, amb, 7.3, 0, -0.6, -0.7);
 
     /* gate: open as she comes, closes behind her as she leaves */
-    var open = seg(t, 4, 8) * (1 - seg(t, 69, 79));
+    var open = seg(t, 0.4, 2.2) * (1 - seg(t, 25.8, 31.5));
     gate.leafL.rotation.y = 0.95 * open;
     gate.leafR.rotation.y = -0.95 * open;
     visemes(CAST, t);
