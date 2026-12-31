@@ -44,9 +44,12 @@
       var yaw = Math.atan2(fwd.x, fwd.z), offs = [0.45, -0.45, 0.8, -0.8, 0.1, 1.15, -1.15], lifts = [0.08, 0.4, 0.85];
       for (var l = 0; l < lifts.length; l++) for (var i = 0; i < offs.length; i++) {
         var a = yaw + offs[i] * side, ok = true;
-        for (var p = 0; p < 2 && ok; p++) {
+        for (var p = 0; p < 4 && ok; p++) {
           v.set(head.x + Math.sin(a) * d, head.y + lifts[l] * d, head.z + Math.cos(a) * d);
-          dir.copy(head); dir.y -= p * 0.3 * c.group.scale.y; v.sub(dir);
+          var side2 = p < 2 ? 0 : (p === 2 ? 0.42 : -0.42) * c.group.scale.y;
+          dir.copy(head); dir.x += Math.cos(a) * side2; dir.z -= Math.sin(a) * side2;
+          if (p === 1) dir.y -= 0.3 * c.group.scale.y;
+          v.sub(dir);
           ray.set(dir, v.clone().normalize()); ray.near = 0.22; ray.far = v.length() + 0.2;
           ok = ray.intersectObjects(others, false).length === 0;
         }

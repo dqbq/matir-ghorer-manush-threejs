@@ -315,7 +315,7 @@ var Scene05 = (function () {
 
     /* lamp flicker + drip + rain */
     var flick = Math.sin(amb * 7.3) * 0.10 + Math.sin(amb * 13.1) * 0.06 + Math.sin(amb * 2.1) * 0.05;
-    lampLight.intensity = 3.6 + flick * 1.8;
+    lampLight.intensity = 2.6 + flick * 1.1;
     flame.scale.set(0.8 + flick * 0.25, 1.9 + flick * 0.7, 0.8);
     flameGlow.material.opacity = 0.72 + flick * 0.5;
     dripPot.updateDrops(t, dripTimes, 3.55, -0.1);
