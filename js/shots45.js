@@ -25,6 +25,10 @@
     if (sick.rig) sick.rig.blink = Scene06.SUBS.some(function (s) { return s.sp === "rahim" && t >= s.a - 0.3 && t <= s.b + 0.3; }) ? 0.45 : 1;
   };
 
+  play(Scene06, [
+    [34.72, 42.74, null, [-3.7, 2.3, -1.6], [-3.0, 1.85, -1.1], [0.1, 0.5, 0.5], [0.2, 0.6, 0.6], 44]  // closing line: Rahim in front, Kashem watching over him
+  ]);
+
   var flash = new THREE.DirectionalLight(0xcfe0ff, 0);
   flash.position.set(-6, 7, 3); Scene05.scene.add(flash);
   play(Scene05, [
@@ -32,6 +36,7 @@
     [1.4, 2.65, null, [0.0, 1.9, 2.0], [-0.5, 1.5, 1.2], [-1.7, 0.3, -0.95], [-1.7, 0.25, -0.95], 23],  // drip into the pot
     [13.4, 14.61, null, [1.4, 2.2, 3.1], [0.9, 1.7, 2.4], [0, 0.45, 0.45], [0, 0.45, 0.5], 34],          // counted money, all they have
     [28.19, 29.39, null, [0.2, 2.0, 5.4], [0.1, 1.5, 3.8], [0, 0.85, 0], [0, 0.85, 0], 42],            // slow push-in
+    [41.15, 48.3, null, [0.3, 2.6, 6.2], [0.1, 1.7, 3.9], [0, 0.9, 0], [0, 0.8, 0], 44],       // push in on the family under the leaking roof
     [48.3, 50.95, "mitu", [0.7, 1.5, 2.0], [0.4, 1.15, 1.5], [0, 0.35, 0], [0, 0.35, 0], 30]         // the sleeping child
   ], function (t) {
     if (Scene05.cast.mitu.rig) Scene05.cast.mitu.rig.blink = 1; // eyes shut while she sleeps

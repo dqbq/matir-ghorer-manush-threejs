@@ -41,7 +41,9 @@
       }
       var others = solids.filter(function (o) { return !inside(o, c.group) && shown(o); });
       c.headInner.getWorldQuaternion(q); fwd.set(0, 0, 1).applyQuaternion(q);
-      var yaw = Math.atan2(fwd.x, fwd.z), offs = [0.45, -0.45, 0.8, -0.8, 0.1, 1.15, -1.15], lifts = [0.08, 0.4, 0.85];
+      var yaw = Math.atan2(fwd.x, fwd.z);
+      side = side || (Math.cos(yaw + 0.45) >= Math.cos(yaw - 0.45) ? 1 : -1);
+      var offs = [0.45, -0.45, 0.8, -0.8, 0.1, 1.15, -1.15], lifts = [0.08, 0.4, 0.85];
       for (var l = 0; l < lifts.length; l++) for (var i = 0; i < offs.length; i++) {
         var a = yaw + offs[i] * side, ok = true;
         for (var p = 0; p < 4 && ok; p++) {
@@ -53,14 +55,18 @@
           ray.set(dir, v.clone().normalize()); ray.near = 0.22; ray.far = v.length() + 0.2;
           ok = ray.intersectObjects(others, false).length === 0;
         }
-        if (ok) return { a: a, lift: lifts[l] };
+        if (ok) return { a: a, lift: lifts[l], yaw: yaw };
       }
       return null;
     }
     S.update = function (t, amb) {
       update(t, amb);
       var i = -1;
-      SUBS.forEach(function (s, k) { if (t >= s.a - 0.35 && t <= s.b + 0.6) i = k; });
+      SUBS.forEach(function (s, k) {
+        var end = s.b + 0.6, next = SUBS[k + 1];
+        if (next && cast[next.sp] && next.a - 0.35 - end < 0.8) end = Math.max(end, next.a - 0.35);
+        if (t >= s.a - 0.35 && t < end) i = k;
+      });
       var sub = SUBS[i], who = sub && cast[sub.sp];
       S.scene.updateMatrixWorld(true);
       if (cam.fov !== 46) { cam.fov = 46; cam.updateProjectionMatrix(); }
@@ -86,12 +92,13 @@
       headOf(who, head);
       var from = sub.a - 0.35, u = Utils.clamp((t - from) / (sub.b + 0.6 - from), 0, 1);
       var tall = 1.5 * Math.max(0.8, who.group.scale.y), tan = Math.tan(17 * Math.PI / 180);
-      if (key !== i) { key = i; shot = findAngle(who, tall / (2 * tan), i % 2 ? -1 : 1); }
+      if (key !== i) { key = i; shot = findAngle(who, tall / (2 * tan), 0); }
       if (!shot) return;
       var h = tall * (1.06 - 0.2 * u * u * (3 - 2 * u)), d = h / (2 * tan), a = shot.a + (u - 0.5) * 0.12; // slow push + arc
       cam.fov = 34; cam.updateProjectionMatrix();
       cam.position.set(head.x + Math.sin(a) * d, head.y + shot.lift * d, head.z + Math.cos(a) * d);
-      cam.lookAt(head.x, head.y - h * 0.11, head.z);
+      var lead = (Math.sin(shot.yaw - a) > 0 ? 1 : -1) * h * 0.06;
+      cam.lookAt(head.x + Math.cos(a) * lead, head.y - h * 0.11, head.z - Math.sin(a) * lead);
     };
   });
 })();

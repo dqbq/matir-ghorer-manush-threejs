@@ -106,7 +106,7 @@ var Scene05 = (function () {
   flame.scale.set(0.8, 1.9, 0.8); flame.position.set(0.05, 0.70, 0); table.add(flame);
   var flameGlow = new THREE.Sprite(new THREE.SpriteMaterial({
     map: softTex, color: 0xffbe78, transparent: true, opacity: 0.75, depthWrite: false }));
-  flameGlow.scale.set(0.85, 0.85, 1); flameGlow.position.copy(flame.position); table.add(flameGlow);
+  flameGlow.scale.set(0.5, 0.5, 1); flameGlow.position.copy(flame.position); table.add(flameGlow);
   var chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.24, 14, 1, true),
     new THREE.MeshStandardMaterial({ color: 0xcfd8dc, transparent: true, opacity: 0.28, roughness: 0.1, side: THREE.DoubleSide }));
   chimney.position.set(0.05, 0.74, 0); table.add(chimney);
@@ -317,7 +317,7 @@ var Scene05 = (function () {
     var flick = Math.sin(amb * 7.3) * 0.10 + Math.sin(amb * 13.1) * 0.06 + Math.sin(amb * 2.1) * 0.05;
     lampLight.intensity = 2.6 + flick * 1.1;
     flame.scale.set(0.8 + flick * 0.25, 1.9 + flick * 0.7, 0.8);
-    flameGlow.material.opacity = 0.72 + flick * 0.5;
+    flameGlow.material.opacity = 0.36 + flick * 0.25;
     dripPot.updateDrops(t, dripTimes, 3.55, -0.1);
     updateCamera(t);
     animated.forEach(function (fn) { fn(amb); });
