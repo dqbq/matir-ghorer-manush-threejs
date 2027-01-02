@@ -309,9 +309,9 @@ var Scene06 = (function () {
     amena.armR.sh.rotation.x = -0.85 - press * 0.18;
     amena.armR.el.rotation.x = -0.35;
     amena.head.rotation.x = 0.28;
-    if (spk === "amena" && t > 15) { /* turns to Kashem, hands folded */
-      Pose.handsFront(amena); amena.group.rotation.y = -0.5 + seg(t, 15, 16.2) * 0.9;
-    } else amena.group.rotation.y = -0.5;
+    if (t > 15.4 && t < 20.4) { /* turns to Kashem, hands folded */
+      Pose.handsFront(amena); }
+    amena.group.rotation.y = -0.5 + 0.9 * seg(t, 15, 16.4) * (1 - seg(t, 19.6, 21.4)); // eased turn there and back
     Pose.face(amena, amb, 5.2, -0.2, -0.3, -0.8 + seg(t, 24, 36) * 1.0);
 
     poseCast(sojib, amb, 2.6, spk, "sojib", true);

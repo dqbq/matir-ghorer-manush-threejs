@@ -29,6 +29,13 @@
     [34.72, 42.74, null, [-3.7, 2.3, -1.6], [-3.0, 1.85, -1.1], [0.1, 0.5, 0.5], [0.2, 0.6, 0.6], 44]  // closing line: Rahim in front, Kashem watching over him
   ]);
 
+  play(Scene07, [
+    [33.2, 42.01, "amena", [0.9, 1.85, 2.7], [0.6, 1.65, 1.8], [0, 1.2, 0], [0, 1.4, 0], 38]   // stay with Amena as the lesson lands
+  ]);
+  play(Scene08, [
+    [42.54, 50.66, "sojib", [2.2, 1.55, 1.4], [1.7, 1.4, 1.1], [0, 1.05, 0], [0, 1.18, 0], 34] // push in on the new fire in Sojib's eyes
+  ]);
+
   var flash = new THREE.DirectionalLight(0xcfe0ff, 0);
   flash.position.set(-6, 7, 3); Scene05.scene.add(flash);
   play(Scene05, [

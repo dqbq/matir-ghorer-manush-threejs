@@ -4,13 +4,11 @@
 (function () {
   var plan = { 4: [Scene04, "rahim", -0.8], 5: [Scene05, "rahim", -0.3], 6: [Scene06, "rahim", -0.8],
                7: [Scene07, null, -0.55], 8: [Scene08, "sojib", 0.35], 9: [Scene09, "sojib", 0.6] };
-  function add(o, axis, delta) { // additive without piling up
-    var k = "_a" + axis, m = o[k], base = m && Math.abs(o.rotation[axis] - m[1]) < 1e-6 ? m[0] : o.rotation[axis];
-    o.rotation[axis] = base + delta; o[k] = [base, o.rotation[axis]];
-  }
   Object.keys(plan).forEach(function (n) {
     var S = plan[n][0], mood = plan[n][2], c = S.cast.amena, update = S.update, v = new THREE.Vector3(), nod = 0;
     if (!c) return;
+    // head and torso start each frame from rest, so no offset can carry over and pile up
+    var rest = [c.head, c.torso].map(function (o) { return [o, o.rotation.clone()]; });
     function partner(i) {
       var name = plan[n][1];
       if (n === "6" && S.SUBS[i].a > 10) name = "kashem"; // second line is for Kashem
@@ -21,6 +19,7 @@
       return S.cast[name];
     }
     S.update = function (t, amb) {
+      rest.forEach(function (r) { r[0].rotation.copy(r[1]); });
       update(t, amb);
       var i = -1;
       S.SUBS.forEach(function (s, k) { if (s.sp === "amena" && t > s.a - 1 && t < s.b + 0.8) i = k; });
@@ -32,17 +31,18 @@
         other.headInner.getWorldPosition(v);
         c.head.parent.worldToLocal(v).sub(c.head.position);
         var yaw = Math.atan2(v.x, v.z);
-        turn = Utils.clamp(yaw, -0.75, 0.75) * 0.85;
+        turn = Utils.clamp(yaw, -0.6, 0.6) * 0.8;
         gaze = Utils.clamp((yaw - turn) * 1.8, -0.8, 0.8);
       }
+      c.acting = w; // director.js leaves her head alone while she performs
       var talking = other && t >= s.a && t <= s.b;
       nod += ((talking ? c.rig.to[0] : 0) - nod) * 0.15;
       var down = talking ? Math.max(0, 1 - Math.abs((t - s.a) / (s.b - s.a) - 0.58) / 0.09) : 0; // one glance down mid-line
-      add(c.head, "y", (turn - c.head.rotation.y) * w);
-      add(c.head, "x", w * (nod * 0.09 + down * 0.14));
-      add(c.head, "z", w * 0.07 * (turn < 0 ? -1 : 1));
-      add(c.torso, "x", w * 0.06);
-      add(c.torso, "y", turn * w * 0.25);
+      c.head.rotation.y += (turn - c.head.rotation.y) * w;
+      c.head.rotation.x += w * (nod * 0.06 + down * 0.1);
+      c.head.rotation.z += w * 0.035 * Utils.clamp(turn * 4, -1, 1);
+      c.torso.rotation.x += w * 0.05;
+      c.torso.rotation.y += turn * w * 0.2;
       if (w > 0) {
         c.rig.lx += (gaze * (1 - down) - c.rig.lx) * w;
         c.rig.ly += (-0.6 * down - c.rig.ly) * w;

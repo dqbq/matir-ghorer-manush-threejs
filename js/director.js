@@ -80,7 +80,7 @@
           if (Math.abs(a) < 2) look = Utils.clamp(a, -0.55, 0.55);
         }
         c._look = (c._look || 0) + (look - (c._look || 0)) * 0.07;
-        nudge(c.head, "y", c._look);
+        nudge(c.head, "y", c._look * (1 - (c.acting || 0)));
         nudge(c.torso, "z", Math.sin(amb * 0.9 + k * 2) * 0.012); // weight shift
         var talk = c === who && t >= sub.a && t <= sub.b ? Math.sin(Math.PI * (t - sub.a) / (sub.b - sub.a)) : 0;
         nudge(c.armR.sh, "x", -talk * (0.16 + Math.sin(amb * 3.1) * 0.08));
