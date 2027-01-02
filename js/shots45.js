@@ -30,7 +30,7 @@
   ]);
 
   play(Scene07, [
-    [33.2, 42.01, "amena", [0.9, 1.85, 2.7], [0.6, 1.65, 1.8], [0, 1.2, 0], [0, 1.4, 0], 38]   // stay with Amena as the lesson lands
+    [33.2, 42.01, null, [1.1, 1.7, 7.2], [0.8, 1.6, 8.0], [-0.25, 1.15, 1.2], [-0.25, 1.3, 4.6], 34] // she walks out toward us, the big house and gate behind
   ]);
   play(Scene08, [
     [42.54, 50.66, "sojib", [2.2, 1.55, 1.4], [1.7, 1.4, 1.1], [0, 1.05, 0], [0, 1.18, 0], 34] // push in on the new fire in Sojib's eyes

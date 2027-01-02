@@ -277,7 +277,7 @@ var Scene07 = (function () {
     poseCast(amena, amb, 5.2, spk, "amena", false);
     var aAmt = mover(amena, t, [
       [0, -0.25, 2.35, 3.05], [2.8, -0.25, 0.55, 3.05], [32.5, -0.25, 0.55, 3.05],
-      [40.5, -0.25, 6.0, 0.05], [42.01, -0.25, 6.4, 0.05]
+      [33.7, -0.25, 0.55, 0.05], [41, -0.25, 5.4, 0.05], [42.01, -0.25, 5.9, 0.05] // turn first, then walk
     ], 0);
     var plead = seg(t, 2.6, 3.2) * (1 - seg(t, 25.9, 26.7));
     if (plead > 0.01 && aAmt < 0.05) {
@@ -315,9 +315,9 @@ var Scene07 = (function () {
     Pose.face(wife, amb, 7.3, 0, -0.6, -0.7);
 
     /* gate: open as she comes, closes behind her as she leaves */
-    var open = seg(t, 0.4, 2.2) * (1 - seg(t, 34.5, 40.5));
-    gate.leafL.rotation.y = 0.95 * open;
-    gate.leafR.rotation.y = -0.95 * open;
+    var open = seg(t, 0.4, 2.2) * (1 - seg(t, 38.2, 41.4));
+    gate.leafL.rotation.y = 1.4 * open;
+    gate.leafR.rotation.y = -1.4 * open;
     visemes(CAST, t);
     updateCamera(CAM_KEYS, t);
     animated.forEach(function (fn) { fn(amb); });
